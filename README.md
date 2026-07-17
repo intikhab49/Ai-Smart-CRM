@@ -1,4 +1,4 @@
-# eRideUp — Voice Agent CRM
+# Ai Smart CRM — Voice Agent CRM
 
 A production CRM and call-operations backend for an AI voice-agent sales team. It ingests
 webhooks from [Vapi](https://vapi.ai) voice agents (inbound receptionist + outbound cold
