@@ -1,0 +1,33 @@
+# Secrets — NEVER commit
+.env
+.env.local
+*.env
+
+# Node
+node_modules/
+
+# Database & user data (contains PII)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+uploads/
+
+# Logs
+*.log
+server-error.log
+server.err.log
+server.out.log
+.pm2/
+
+# Backups & scratch
+*.bak
+*.bak-*
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

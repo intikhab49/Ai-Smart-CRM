@@ -1,0 +1,3268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eRideUp — Voice Agent CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN SYSTEM ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-0:#07080b;--bg-1:#0c0e13;--bg-2:#11141b;--bg-3:#171b24;--bg-4:#1f2430;
+  --border:#1c212c;--border-2:#272d3b;--border-3:#363d4e;
+  --t-1:#e6e9f2;--t-2:#9aa1b6;--t-3:#646b80;--t-4:#3f455a;
+  --amber:#f5a623;--amber-soft:#3a2a0e;--amber-glow:rgba(245,166,35,.12);
+  --green:#2bbf72;--green-soft:#0c2920;--blue:#5b8ef0;--blue-soft:#0d1b3a;
+  --violet:#a78bfa;--violet-soft:#1e1742;--red:#ef4f4f;--red-soft:#2a0d10;
+  --teal:#2dd4bf;--teal-soft:#0a2a26;
+  --sidebar:236px;--topbar:60px;--radius:9px;--radius-sm:6px;
+}
+html,body{height:100%;background:var(--bg-0);color:var(--t-1);font-family:'Onest',system-ui,sans-serif;font-size:13.5px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse 800px 500px at 10% 0%, rgba(245,166,35,.025), transparent),radial-gradient(ellipse 600px 400px at 95% 100%, rgba(91,142,240,.018), transparent),var(--bg-0)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:inherit}
+.shell{display:flex;height:100vh;overflow:hidden}
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);min-width:var(--sidebar);background:var(--bg-1);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.brand{padding:18px 18px 16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--amber) 0%,#d68812 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(245,166,35,.3),0 4px 12px rgba(245,166,35,.18);position:relative}
+.brand-mark svg{width:15px;height:15px;color:#1a0f00;position:relative;z-index:1}
+.brand-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;letter-spacing:-.2px;line-height:1.1}
+.brand-sub{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t-3);letter-spacing:1.2px;text-transform:uppercase;margin-top:2px}
+.nav{padding:14px 10px 8px;flex:1;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+.nav-section{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t-4);letter-spacing:1.4px;text-transform:uppercase;padding:14px 10px 6px;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:11px;padding:8px 11px;border-radius:var(--radius-sm);color:var(--t-2);font-size:13px;font-weight:400;cursor:pointer;transition:all .14s ease;position:relative}
+.nav-item:hover{background:var(--bg-2);color:var(--t-1)}
+.nav-item.active{background:var(--amber-glow);color:var(--amber);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:-10px;top:8px;bottom:8px;width:2px;background:var(--amber);border-radius:0 2px 2px 0}
+.nav-item .ico{width:15px;height:15px;opacity:.78;flex-shrink:0;stroke-width:1.8}
+.nav-item.active .ico{opacity:1}
+.nav-badge{margin-left:auto;background:var(--amber-soft);color:var(--amber);font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:500;padding:1px 6px;border-radius:8px;line-height:1.5}
+.nav-badge.alert{background:var(--red-soft);color:var(--red)}
+.nav-badge.live{background:var(--green-soft);color:var(--green)}
+.sidebar-foot{padding:10px;border-top:1px solid var(--border)}
+.uptime-card{display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);position:relative;flex-shrink:0}
+.pulse::before{content:'';position:absolute;inset:-3px;border-radius:50%;border:1px solid var(--green);animation:pulseRing 2.2s infinite}
+@keyframes pulseRing{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.uptime-l{font-size:11.5px;color:var(--t-2);flex:1}
+.uptime-v{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green)}
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:var(--topbar);min-height:var(--topbar);background:var(--bg-1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px}
+.tb-title{font-family:'Syne',sans-serif;font-weight:600;font-size:16px;letter-spacing:-.2px}
+.tb-sub{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--t-3);background:var(--bg-2);border:1px solid var(--border);padding:3px 8px;border-radius:5px;letter-spacing:.3px}
+.tb-search{display:flex;align-items:center;gap:9px;background:var(--bg-2);border:1px solid var(--border);border-radius:7px;padding:6px 12px;width:240px;transition:border-color .15s;margin-left:auto}
+.tb-search:focus-within{border-color:var(--border-3)}
+.tb-search svg{width:13px;height:13px;color:var(--t-3);flex-shrink:0}
+.tb-search input{background:transparent;border:none;outline:none;font-size:12.5px;width:100%;color:var(--t-1)}
+.tb-search input::placeholder{color:var(--t-3)}
+.tb-shortcut{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-3);background:var(--bg-3);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:7px;border:1px solid var(--border-2);background:transparent;color:var(--t-2);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .14s}
+.btn:hover{background:var(--bg-2);color:var(--t-1);border-color:var(--border-3)}
+.btn.primary{background:var(--amber);color:#1a0f00;border-color:transparent;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 6px 16px rgba(245,166,35,.15)}
+.btn.primary:hover{background:#e09520}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--t-2)}
+.btn.ghost:hover{background:var(--bg-2);color:var(--t-1)}
+.btn svg{width:13px;height:13px;stroke-width:2}
+.content{flex:1;overflow-y:auto;padding:24px 26px}
+/* ── COMMON ── */
+.section-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:var(--t-2);text-transform:uppercase;letter-spacing:1.4px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--border),transparent)}
+.panel{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);gap:10px}
+.panel-title{font-family:'Syne',sans-serif;font-weight:600;font-size:13.5px;letter-spacing:-.1px}
+.panel-meta{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--t-3)}
+.panel-action{font-size:12px;color:var(--amber);cursor:pointer;font-weight:500;transition:opacity .15s}
+.panel-action:hover{opacity:.8}
+.panel-body{padding:16px 18px}
+.panel-body.flush{padding:0}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:24px}
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:.7}
+.kpi.amber::before{background:var(--amber)}
+.kpi.green::before{background:var(--green)}
+.kpi.blue::before{background:var(--blue)}
+.kpi.violet::before{background:var(--violet)}
+.kpi.red::before{background:var(--red)}
+.kpi-l{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-3);text-transform:uppercase;letter-spacing:1.1px;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.kpi-l-ico{width:11px;height:11px;opacity:.6}
+.kpi-v{font-family:'Syne',sans-serif;font-size:30px;font-weight:700;line-height:1;letter-spacing:-1px}
+.kpi-s{font-size:11.5px;color:var(--t-2);margin-top:8px;display:flex;align-items:center;gap:6px}
+.delta{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:1px 6px;border-radius:3px;font-weight:500}
+.delta.up{background:var(--green-soft);color:var(--green)}
+.delta.dn{background:var(--red-soft);color:var(--red)}
+.delta.flat{background:var(--bg-3);color:var(--t-3)}
+.view{display:none;animation:fadeIn .25s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:18px}
+.agent-row{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:24px}
+.agent-card{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--amber));opacity:.5}
+.agent-card:hover{border-color:var(--border-3);transform:translateY(-1px)}
+.agent-card.live::after{content:'LIVE';position:absolute;top:14px;right:14px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;letter-spacing:1px;color:var(--green);background:var(--green-soft);padding:2px 6px;border-radius:3px;display:flex;align-items:center;gap:5px}
+.agent-card.live::before{background:var(--green)}
+.agent-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px}
+.agent-avatar{width:42px;height:42px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:16px;position:relative}
+.agent-avatar.riley{background:linear-gradient(135deg,#2dd4bf 0%,#0e9488 100%);color:#062a26}
+.agent-avatar.alex{background:linear-gradient(135deg,#a78bfa 0%,#7c5ce4 100%);color:#1a0f3a}
+.agent-avatar.maya{background:linear-gradient(135deg,#f5a623 0%,#d4761c 100%);color:#1a0f00}
+.agent-info{flex:1;min-width:0}
+.agent-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.2px;line-height:1}
+.agent-role{font-size:11.5px;color:var(--t-2);margin-top:3px;display:flex;align-items:center;gap:7px}
+.type-pill{font-family:'JetBrains Mono',monospace;font-size:9.5px;padding:1px 6px;border-radius:3px;letter-spacing:.5px;font-weight:500}
+.type-pill.inbound{background:var(--green-soft);color:var(--green)}
+.type-pill.outbound{background:var(--blue-soft);color:var(--blue)}
+.agent-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
+.agent-stat{background:var(--bg-2);border-radius:var(--radius-sm);padding:9px 11px;border:1px solid var(--border)}
+.agent-stat-l{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t-3);letter-spacing:.7px;text-transform:uppercase}
+.agent-stat-v{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;margin-top:3px}
+.agent-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:11.5px}
+.agent-status{display:flex;align-items:center;gap:7px;color:var(--t-2)}
+.agent-status .dot{width:6px;height:6px;border-radius:50%}
+.dot.green{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot.idle{background:var(--t-3)}
+.dot.red{background:var(--red)}
+.t-wrap{width:100%;overflow-x:auto}
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:var(--t-3);padding:11px 16px;text-align:left;font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--bg-1)}
+table.t td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+table.t tr:last-child td{border-bottom:none}
+table.t tbody tr{cursor:pointer;transition:background .12s}
+table.t tbody tr:hover{background:var(--bg-2)}
+.t-mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.2px}
+.chip.green{background:var(--green-soft);color:var(--green)}
+.chip.blue{background:var(--blue-soft);color:var(--blue)}
+.chip.violet{background:var(--violet-soft);color:var(--violet)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.chip.red{background:var(--red-soft);color:var(--red)}
+.chip.teal{background:var(--teal-soft);color:var(--teal)}
+.chip.gray{background:var(--bg-3);color:var(--t-2)}
+.disp{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;padding:3px 9px;border-radius:5px}
+.disp.converted{background:var(--green-soft);color:var(--green)}
+.disp.callback{background:var(--violet-soft);color:var(--violet)}
+.disp.pending{background:var(--bg-3);color:var(--t-2)}
+.disp.dnc{background:var(--red-soft);color:var(--red)}
+.disp.no-answer{background:var(--bg-3);color:var(--t-3)}
+.disp.interested{background:var(--blue-soft);color:var(--blue)}
+.disp.not-interested{background:var(--bg-3);color:var(--t-3)}
+.disp.in-progress{background:var(--amber-soft);color:var(--amber)}
+.disp.completed{background:var(--green-soft);color:var(--green)}
+.disp.busy{background:var(--amber-soft);color:var(--amber)}
+.disp.failed{background:var(--red-soft);color:var(--red)}
+.disp.ringing{background:var(--blue-soft);color:var(--blue)}
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.fbtn{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--t-2);font-size:12px;cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;gap:6px}
+.fbtn:hover{background:var(--bg-2);color:var(--t-1)}
+.fbtn.active{background:var(--amber-glow);color:var(--amber);border-color:transparent}
+.fbtn .count{font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.7}
+.fsep{width:1px;height:22px;background:var(--border);margin:0 2px}
+.fsel{padding:6px 28px 6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-2);color:var(--t-2);font-size:12px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23646b80' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:11px}
+.fsel:hover{color:var(--t-1)}
+/* ── UPLOAD ── */
+.upload-zone{background:linear-gradient(var(--bg-1),var(--bg-1)) padding-box,repeating-linear-gradient(45deg,var(--border-2) 0,var(--border-2) 6px,transparent 6px,transparent 12px) border-box;border:1.5px dashed transparent;border-radius:var(--radius);padding:48px 32px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.upload-zone:hover,.upload-zone.dragover{background:linear-gradient(var(--bg-2),var(--bg-2)) padding-box,repeating-linear-gradient(45deg,var(--amber) 0,var(--amber) 6px,transparent 6px,transparent 12px) border-box}
+.upload-zone.dragover{box-shadow:inset 0 0 0 100vmax var(--amber-glow)}
+/* ── DRAG HANDLE ── */
+.drag-handle{cursor:grab;color:var(--t-4);font-size:14px;user-select:none}
+.drag-handle:active{cursor:grabbing}
+#queueBody tr{transition:opacity .15s}
+#queueBody tr[draggable="true"]:hover{background:var(--bg-2)}
+.uz-ico{width:54px;height:54px;border-radius:14px;background:var(--bg-3);border:1px solid var(--border-2);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--amber)}
+.uz-ico svg{width:24px;height:24px;stroke-width:1.8}
+.uz-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:600;margin-bottom:6px;letter-spacing:-.1px}
+.uz-sub{font-size:13px;color:var(--t-2);margin-bottom:18px}
+.uz-formats{display:inline-flex;gap:7px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--t-3)}
+.uz-format{padding:2px 8px;background:var(--bg-3);border:1px solid var(--border);border-radius:4px;letter-spacing:.5px}
+.uploaded-file{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-top:14px;display:flex;align-items:center;gap:14px}
+.uf-ico{width:38px;height:38px;border-radius:8px;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.uf-meta{flex:1;min-width:0}
+.uf-name{font-size:13.5px;font-weight:500;margin-bottom:3px}
+.uf-detail{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-3);display:flex;gap:14px}
+.uf-bar{width:140px;height:5px;background:var(--bg-3);border-radius:3px;overflow:hidden}
+.uf-bar-fill{height:100%;background:var(--green);border-radius:3px;width:100%}
+.mapping-table{width:100%;border-collapse:separate;border-spacing:0}
+.mapping-table th{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-3);letter-spacing:1px;text-transform:uppercase;font-weight:500;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+.mapping-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle}
+.mapping-table tr:last-child td{border-bottom:none}
+.csv-header{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--t-1);font-weight:500}
+.csv-preview{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t-3)}
+.csv-preview span{padding:1px 4px;background:var(--bg-2);border-radius:3px;margin-right:3px}
+.map-arrow{color:var(--t-4);font-family:'JetBrains Mono',monospace}
+.map-select{background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:5px 26px 5px 9px;font-size:12px;color:var(--t-1);outline:none;cursor:pointer;width:100%;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa1b6' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;background-size:11px;transition:border-color .15s}
+.map-select:hover{border-color:var(--border-3)}
+.map-select:focus{border-color:var(--amber);background-color:var(--bg-3)}
+.map-select.unmapped{color:var(--t-3);border-style:dashed}
+.map-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:'JetBrains Mono',monospace}
+.map-ok{color:var(--green)}.map-warn{color:var(--amber)}.map-err{color:var(--red)}
+.validation-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.val-card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;display:flex;align-items:center;gap:12px}
+.val-card-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.val-card-ico.ok{background:var(--green-soft);color:var(--green)}
+.val-card-ico.warn{background:var(--amber-soft);color:var(--amber)}
+.val-card-ico.err{background:var(--red-soft);color:var(--red)}
+.val-card-ico.info{background:var(--blue-soft);color:var(--blue)}
+.val-card-ico svg{width:15px;height:15px;stroke-width:2}
+.val-card-l{font-size:11px;color:var(--t-3);text-transform:uppercase;letter-spacing:.6px;font-family:'JetBrains Mono',monospace}
+.val-card-v{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;margin-top:2px}
+.preview-table tbody tr.dup td{background:var(--red-soft);opacity:.7}
+.preview-table tbody tr.invalid td{background:var(--amber-soft);opacity:.7}
+.row-flag{font-family:'JetBrains Mono',monospace;font-size:10px;padding:1px 5px;border-radius:3px}
+.row-flag.dup{background:var(--red-soft);color:var(--red)}
+.row-flag.invalid{background:var(--amber-soft);color:var(--amber)}
+.contacts-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.view-toggle{display:inline-flex;background:var(--bg-2);border:1px solid var(--border);border-radius:6px;padding:2px}
+.view-toggle button{padding:5px 10px;font-size:11.5px;color:var(--t-3);border-radius:4px;display:inline-flex;align-items:center;gap:5px;transition:all .14s}
+.view-toggle button.active{background:var(--bg-3);color:var(--t-1)}
+.view-toggle svg{width:12px;height:12px;stroke-width:2}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.contact-card{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;cursor:pointer;transition:all .15s}
+.contact-card:hover{border-color:var(--border-3);background:var(--bg-2)}
+.cc-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.cc-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;flex-shrink:0}
+.cc-name{font-size:13.5px;font-weight:500;line-height:1.2}
+.cc-phone{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-3);margin-top:3px}
+.cc-score{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 7px;border-radius:5px;font-weight:500}
+.score-hot{background:var(--red-soft);color:var(--red)}
+.score-warm{background:var(--amber-soft);color:var(--amber)}
+.score-cool{background:var(--blue-soft);color:var(--blue)}
+.score-cold{background:var(--bg-3);color:var(--t-3)}
+.cc-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cc-tag{font-family:'JetBrains Mono',monospace;font-size:10px;padding:1.5px 7px;background:var(--bg-2);border:1px solid var(--border);border-radius:4px;color:var(--t-2)}
+.cc-stats{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--t-3)}
+.cc-stats span{font-family:'JetBrains Mono',monospace;color:var(--t-2)}
+.dialer-status-row{display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:4px 6px;border-radius:4px;transition:background .15s}
+.dialer-status-row:hover{background:rgba(255,255,255,.05)}
+.dialer-status-row input[type=checkbox]{accent-color:var(--green);width:13px;height:13px}
+.camp-more-btn{display:flex;align-items:center;gap:6px;width:100%;padding:6px 8px;font-size:11px;color:var(--t-1);background:none;border:none;border-radius:4px;cursor:pointer;text-align:left;transition:background .15s}
+.camp-more-btn:hover{background:rgba(255,255,255,.08)}
+.dialer-status-label{flex:1;color:var(--t-1)}
+.dialer-status-count{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t-3);min-width:20px;text-align:right}
+.bar-chart{display:flex;flex-direction:column;gap:11px}
+.bar-row{display:flex;align-items:center;gap:12px}
+.bar-label{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t-2);width:90px;flex-shrink:0}
+.bar-track{flex:1;background:var(--bg-3);border-radius:3px;height:8px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar-val{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t-1);width:42px;text-align:right;font-weight:500}
+
+.queue-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px}
+.qc-card{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.qc-head{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.qc-ico{width:28px;height:28px;border-radius:7px;background:var(--bg-3);border:1px solid var(--border-2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qc-ico svg{width:13px;height:13px;stroke-width:1.8;color:var(--amber)}
+.qc-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600}
+.qc-body{font-size:12.5px;color:var(--t-2)}
+.window-time{display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--t-1);margin-top:8px}
+.window-time .sep{color:var(--t-4)}
+.tz{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--t-3);margin-top:4px;letter-spacing:.5px}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px;background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.stage{position:relative;padding:12px 14px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.stage::after{content:'';position:absolute;right:-13px;top:50%;transform:translateY(-50%);width:0;height:0;border-left:6px solid var(--border-2);border-top:5px solid transparent;border-bottom:5px solid transparent;z-index:1}
+.stage:last-child::after{display:none}
+.stage-l{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t-3);text-transform:uppercase;letter-spacing:.9px;margin-bottom:5px}
+.stage-v{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;line-height:1}
+.stage.active .stage-v{color:var(--amber)}
+.stage-s{font-size:10.5px;color:var(--t-3);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.queue-row .priority{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:10.5px}
+.priority.high{color:var(--red)}.priority.med{color:var(--amber)}.priority.low{color:var(--t-3)}
+.priority-bar{width:3px;height:14px;border-radius:2px;background:currentColor}
+.retry-count{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-3);padding:1px 7px;background:var(--bg-3);border-radius:10px}
+.assign-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500}
+.assign-chip .av{width:18px;height:18px;border-radius:50%;font-family:'Syne',sans-serif;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.av.riley{background:#2dd4bf;color:#062a26}
+.av.alex{background:#a78bfa;color:#1a0f3a}
+.av.maya{background:#f5a623;color:#1a0f00}
+.av.un{background:var(--bg-3);color:var(--t-3)}
+.agent-detail-tabs{display:flex;gap:2px;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.adt{padding:9px 14px;font-size:12.5px;color:var(--t-3);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:all .14s}
+.adt:hover{color:var(--t-2)}
+.adt.active{color:var(--amber);border-bottom-color:var(--amber)}
+.config-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
+.config-item{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px}
+.config-l{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t-3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.config-v{font-size:12.5px;font-weight:500}
+.config-v.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.prompt-box{background:var(--bg-0);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 15px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t-2);line-height:1.6;max-height:140px;overflow-y:auto;position:relative}
+.tools-list{display:flex;flex-direction:column;gap:7px}
+.tool-row{display:flex;align-items:center;gap:11px;padding:10px 13px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.tool-ico{width:26px;height:26px;border-radius:6px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--teal)}
+.tool-ico svg{width:13px;height:13px;stroke-width:1.8}
+.tool-name{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--t-1)}
+.tool-desc{font-size:11.5px;color:var(--t-3);margin-top:1px}
+.tool-meta{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tool-status{font-family:'JetBrains Mono',monospace;font-size:10px;padding:1.5px 6px;border-radius:3px}
+.tool-status.active{background:var(--green-soft);color:var(--green)}
+.live-feed{display:flex;flex-direction:column;gap:8px}
+.live-row{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.live-indicator{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:livePulse 1.4s infinite;flex-shrink:0}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+.live-info{flex:1;min-width:0}
+.live-name{font-size:12.5px;font-weight:500}
+.live-meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-3);margin-top:2px}
+.live-dur{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--amber);font-weight:500}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg-2);border:1px solid var(--border-2);padding:11px 16px;border-radius:8px;font-size:12.5px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(20px);pointer-events:none;transition:all .25s ease;z-index:100}
+.toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.toast-ico{width:18px;height:18px;color:var(--green)}
+.empty{text-align:center;padding:40px;color:var(--t-3);font-size:13px}
+.mono{font-family:'JetBrains Mono',monospace}
+.spacer{height:18px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--border-3)}
+.hidden-file{display:none}
+.cascade-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center}
+.queue-check{width:15px;height:15px;accent-color:var(--amber);cursor:pointer}
+.priority-clickable{cursor:pointer;transition:opacity .15s}
+.priority-clickable:hover{opacity:.7}
+::selection{background:var(--amber);color:#1a0f00}
+</style>
+</head>
+<body>
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg-0);align-items:center;justify-content:center;">
+  <div style="background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:40px;width:360px;text-align:center;">
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px;">eRideUp CRM</div>
+    <div style="color:var(--t-3);font-size:12px;margin-bottom:28px;">Enter your API key to continue</div>
+    <input id="loginKeyInput" type="password" placeholder="API Key" style="width:100%;padding:10px 14px;background:var(--bg-3);border:1px solid var(--border-2);border-radius:var(--radius-sm);color:var(--t-1);font-size:13px;margin-bottom:14px;outline:none;" />
+    <div id="loginError" style="color:var(--red);font-size:12px;margin-bottom:12px;display:none;"></div>
+    <button id="loginBtn" style="width:100%;padding:10px;background:var(--amber);color:#1a0f00;font-weight:600;border-radius:var(--radius-sm);font-size:13px;">Sign In</button>
+  </div>
+</div>
+<script>
+(function(){
+  var overlay = document.getElementById('loginOverlay');
+  var keyInput = document.getElementById('loginKeyInput');
+  var errorDiv = document.getElementById('loginError');
+  var loginBtn = document.getElementById('loginBtn');
+  function showLogin(){ overlay.style.display='flex'; }
+  function hideLogin(){ overlay.style.display='none'; }
+  if(!sessionStorage.getItem('crm_api_key')){ showLogin(); } else { hideLogin(); }
+  loginBtn.onclick = function(){
+    var k = keyInput.value.trim();
+    if(!k){ errorDiv.textContent='Enter a key'; errorDiv.style.display='block'; return; }
+    sessionStorage.setItem('crm_api_key', k);
+    fetch('/api/dashboard', {headers:{'Content-Type':'application/json','x-api-key':k}})
+      .then(function(r){ if(!r.ok) throw new Error(); return r.json(); })
+      .then(function(){ hideLogin(); window.location.reload(); })
+      .catch(function(){ sessionStorage.removeItem('crm_api_key'); errorDiv.textContent='Invalid key'; errorDiv.style.display='block'; });
+  };
+  keyInput.onkeydown = function(e){ if(e.key==='Enter') loginBtn.click(); };
+  window.logout = function(){ sessionStorage.removeItem('crm_api_key'); window.location.reload(); };
+})();
+</script>
+<!-- END LOGIN OVERLAY -->
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <path d="M3 12h2l3-8 4 16 3-12 3 6h3"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">eRideUp</div>
+      <div class="brand-sub">Voice CRM · v1.0</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Workspace</div>
+
+    <div class="nav-item active" data-view="dashboard">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </div>
+
+    <div class="nav-section">Pipeline</div>
+
+    <div class="nav-item" data-view="import">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Lead Import
+      <span class="nav-badge">M1</span>
+    </div>
+
+    <div class="nav-item" data-view="queue">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>
+      Call Queue
+      <span class="nav-badge">M2</span>
+    </div>
+
+    <div class="nav-item" data-view="contacts">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Contacts
+      <span class="nav-badge">M3</span>
+    </div>
+
+    <div class="nav-item" data-view="calls">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 3.05 10.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 1.96-.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L6.09 7.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Call Log
+      <span class="nav-badge live">Live</span>
+    </div>
+
+    <div class="nav-item" data-view="transcripts">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Transcripts
+    </div>
+
+    <div class="nav-section">Operations</div>
+
+    <div class="nav-item" data-view="segments">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Segments
+    </div>
+
+    <div class="nav-item" data-view="agents">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><circle cx="12" cy="5" r="2"/><line x1="12" y1="7" x2="12" y2="11"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg>
+      AI Agents
+    </div>
+
+    <div class="nav-item" data-view="analytics">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Analytics
+      <span class="nav-badge">M4</span>
+    </div>
+
+    <div class="nav-item" data-view="settings">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+      Campaigns
+    </div>
+  </nav>
+
+  <div class="sidebar-foot">
+    <div class="uptime-card">
+      <div class="pulse"></div>
+      <span class="uptime-l">Agents online</span>
+      <span class="uptime-v" id="agentsOnline">— / —</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tb-title">Dashboard</div>
+    <span class="tb-sub" id="tb-sub">Live · May 21, 2026 · 20:00 PKT</span>
+    <div class="tb-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input placeholder="Search contacts, calls, leads…" id="globalSearch">
+      <span class="tb-shortcut">⌘K</span>
+    </div>
+    <button class="btn ghost" id="notifBtn" title="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+    <button class="btn primary" id="tb-action">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Lead
+    </button>
+  </div>
+
+  <div class="content">
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="v-dashboard">
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi amber" onclick="navigate('calls')" style="cursor:pointer"><div class="kpi-l">Calls Today</div><div class="kpi-v" id="kpi-calls">—</div></div>
+        <div class="kpi" style="background:rgba(59,130,246,.12);color:var(--blue)" onclick="navigate('contacts');filterContacts('interested',null)" style="cursor:pointer"><div class="kpi-l">Interested</div><div class="kpi-v" id="kpi-interested">—</div></div>
+        <div class="kpi" style="background:rgba(156,163,175,.12);color:var(--t-3)" onclick="navigate('contacts');filterContacts('not-interested',null)" style="cursor:pointer"><div class="kpi-l">Not Interested</div><div class="kpi-v" id="kpi-notinterested">—</div></div>
+        <div class="kpi green" onclick="navigate('contacts');filterContacts('converted',null)" style="cursor:pointer"><div class="kpi-l">Converted</div><div class="kpi-v" id="kpi-converted">—</div></div>
+        <div class="kpi" style="background:rgba(167,139,250,.15);color:var(--violet)" onclick="navigate('contacts');filterContacts('callback',null)" style="cursor:pointer"><div class="kpi-l">Callbacks</div><div class="kpi-v" id="kpi-callbacks">—</div></div>
+        <div class="kpi" style="background:rgba(239,68,68,.12);color:#ef4444" onclick="navigate('contacts');filterContacts('dnc',null)" style="cursor:pointer"><div class="kpi-l">DNC Flagged</div><div class="kpi-v" id="kpi-dnc">—</div></div>
+      </div>
+
+      <div class="section-title">Active Voice Agents</div>
+      <div class="agent-row" id="agentRow">
+        <div class="agent-card" style="--accent:#a78bfa"><div class="agent-head"><div class="agent-avatar alex">A</div><div class="agent-info"><div class="agent-name">Alex</div><div class="agent-role"><span class="type-pill inbound">Inbound Voice</span> Support Voice</div></div></div><div class="agent-stats"><div class="agent-stat"><div class="agent-stat-l">Status</div><div class="agent-stat-v">Loading...</div></div></div></div>
+        <div class="agent-card" style="--accent:#f5a623"><div class="agent-head"><div class="agent-avatar maya">M</div><div class="agent-info"><div class="agent-name">Maya</div><div class="agent-role"><span class="type-pill outbound">Outbound</span> Sales & Support</div></div></div><div class="agent-stats"><div class="agent-stat"><div class="agent-stat-l">Status</div><div class="agent-stat-v">Loading...</div></div></div></div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="panel"><div class="panel-head"><div class="panel-title">Recent Calls</div><span class="panel-action" onclick="navigate('calls')">View all →</span></div><div class="panel-body flush"><div class="t-wrap"><table class="t"><thead><tr><th>Contact</th><th>Agent</th><th>Type</th><th>Outcome</th><th>Duration</th><th>Time</th></tr></thead><tbody id="recent-calls"></tbody></table></div></div></div>
+        <div class="panel"><div class="panel-head"><div class="panel-title">Live Now</div></div><div class="panel-body"><div class="live-feed" id="live-feed"><div class="empty">No active calls</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- IMPORT VIEW -->
+    <div class="view" id="v-import">
+      <div class="section-title">Step 1 — Upload File</div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" class="hidden-file" id="fileInput" accept=".xlsx,.xls,.csv">
+        <div class="uz-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="uz-title">Drop your spreadsheet here</div>
+        <div class="uz-sub">or <span style="color:var(--amber);font-weight:500;text-decoration:underline;text-underline-offset:3px">browse files</span> · max 50MB · up to 100k rows</div>
+        <div class="uz-formats"><span class="uz-format">.XLSX</span><span class="uz-format">.XLS</span><span class="uz-format">.CSV</span></div>
+      </div>
+
+      <div id="postUpload" style="display:none">
+        <div class="uploaded-file">
+          <div class="uf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="uf-meta"><div class="uf-name" id="ufName"></div><div class="uf-detail"><span id="ufRows"></span><span>·</span><span id="ufSize"></span></div></div>
+          <div class="uf-bar"><div class="uf-bar-fill"></div></div>
+          <button class="btn ghost" onclick="resetUpload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="section-title">Step 2 — Validation Summary</div>
+        <div class="validation-grid" id="validationGrid" style="display:none">
+          <div class="val-card"><div class="val-card-ico ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="val-card-l">Valid Rows</div><div class="val-card-v" id="val-valid">0</div></div></div>
+          <div class="val-card"><div class="val-card-ico warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><div class="val-card-l">Missing Phone</div><div class="val-card-v" id="val-missing">0</div></div></div>
+          <div class="val-card"><div class="val-card-ico err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div><div><div class="val-card-l">Invalid Format</div><div class="val-card-v" id="val-invalid">0</div></div></div>
+          <div class="val-card"><div class="val-card-ico info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="val-card-l">Duplicates</div><div class="val-card-v" id="val-dupes">0</div></div></div>
+        </div>
+
+        <div class="section-title">Step 3 — Column Mapping</div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Map Columns</div><span class="panel-meta">Auto-detected — adjust as needed</span></div>
+          <div class="panel-body flush">
+            <table class="mapping-table"><thead><tr><th style="width:22%">Source Column</th><th style="width:28%">Sample Data</th><th style="width:5%"></th><th style="width:30%">CRM Field</th><th style="width:15%">Status</th></tr></thead><tbody id="mappingBody"></tbody></table>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="section-title">Step 4 — Preview (first 10 rows)</div>
+        <div class="panel">
+          <div class="panel-body flush">
+            <div class="t-wrap"><table class="t preview-table"><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="panel">
+          <div class="panel-body" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--t-2)">
+              <input type="checkbox" id="opt-queue" checked style="accent-color:var(--amber)">
+              <label for="opt-queue">Add to call queue immediately</label>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--t-2)">
+              <input type="checkbox" id="opt-dedup" checked style="accent-color:var(--amber)">
+              <label for="opt-dedup">Skip duplicates</label>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--t-2)">
+              <input type="checkbox" id="opt-autoscore" style="accent-color:var(--amber)">
+              <label for="opt-autoscore">Auto-score leads</label>
+            </div>
+            <select class="fsel" id="importCampaign" style="min-width:180px">
+              <option value="">No campaign</option>
+            </select>
+            <select class="fsel" id="importPriority" style="min-width:130px">
+              <option value="">Use CSV / campaign priority</option>
+              <option value="high">High priority</option>
+              <option value="med">Medium priority</option>
+              <option value="low">Low priority</option>
+            </select>
+            <input type="text" id="importBatchLabel" placeholder="Batch label (optional)" style="min-width:150px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;color:var(--t-1);font-size:12.5px">
+            <div style="flex:1"></div>
+            <button class="btn" onclick="resetUpload()">Cancel</button>
+            <button class="btn primary" id="importBtn" onclick="confirmImport()">Import <span id="importCount">0</span> Records</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUEUE VIEW -->
+    <div class="view" id="v-queue">
+      <div class="section-title">Status Pipeline</div>
+      <div class="pipeline" id="pipelineContainer">
+        <div class="stage active"><div class="stage-l">Pending</div><div class="stage-v" id="stage-pending">—</div></div>
+        <div class="stage"><div class="stage-l">In Progress</div><div class="stage-v" id="stage-inprogress">—</div></div>
+        <div class="stage"><div class="stage-l">Callback</div><div class="stage-v" id="stage-callback">—</div></div>
+        <div class="stage"><div class="stage-l">Converted</div><div class="stage-v" id="stage-converted">—</div></div>
+        <div class="stage"><div class="stage-l">DNC</div><div class="stage-v" id="stage-dnc">—</div></div>
+      </div>
+      <div class="panel"><div class="panel-head"><div class="panel-title">Call Queue</div><div style="display:flex;gap:8px;align-items:center">
+        <div id="bulkPriorityWrap" style="display:none;align-items:center;gap:8px">
+          <span style="font-size:12px;color:var(--t-2)" id="selectedCount">0 selected</span>
+          <select class="fsel" id="bulkPrioritySel" onchange="bulkSetPriority()" style="font-size:11px;padding:4px 24px 4px 8px">
+            <option value="">Set Priority…</option>
+            <option value="high">High</option>
+            <option value="med">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <button class="btn ghost" onclick="autoScore()" title="Auto-calculate scores based on engagement">⚡ Auto-Score</button>
+      </div></div><div class="panel-body flush"><div class="t-wrap"><table class="t"><thead><tr><th style="width:30px"><input type="checkbox" id="selectAllQueue" onchange="toggleSelectAll(this)" style="accent-color:var(--amber)"></th><th>Priority</th><th>Contact</th><th>Phone</th><th>Campaign</th><th>Batch</th><th>Status</th></tr></thead><tbody id="queueBody"></tbody></table></div></div></div>
+    </div>
+
+    <!-- CONTACTS VIEW -->
+    <div class="view" id="v-contacts">
+      <div class="contacts-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="fbtn active" onclick="filterContacts('all',this)">All</button>
+          <button class="fbtn" onclick="filterContacts('hot',this)">Hot</button>
+          <button class="fbtn" onclick="filterContacts('interested',this)">Interested</button>
+          <button class="fbtn" onclick="filterContacts('callback',this)">Callback</button>
+          <button class="fbtn" onclick="filterContacts('converted',this)">Converted</button>
+          <button class="fbtn" onclick="filterContacts('not-interested',this)">Not Interested</button>
+          <button class="fbtn" onclick="filterContacts('dnc',this)">DNC</button>
+        </div>
+        <div style="flex:1"></div>
+        <button class="btn" onclick="navigate('import')">+ Import Leads</button>
+      </div>
+      <div class="contact-grid" id="contactGrid"></div>
+      <div id="contactsLoadMore" style="text-align:center;padding:16px;display:none"><button class="btn" onclick="loadMoreContacts()">Load More</button></div>
+    </div>
+
+    <!-- CALL LOG VIEW -->
+    <div class="view" id="v-calls">
+      <div class="panel"><div class="panel-head"><div class="panel-title">Call Log</div></div><div class="panel-body flush"><div class="t-wrap"><table class="t"><thead><tr><th>Time</th><th>Contact</th><th>Phone</th><th>Agent</th><th>Outcome</th><th>Twilio</th><th>Duration</th><th></th></tr></thead><tbody id="callsBody"></tbody></table></div></div></div>
+      <div id="callsLoadMore" style="text-align:center;padding:16px;display:none"><button class="btn" onclick="loadMoreCalls()">Load More</button></div>
+    </div>
+
+    <!-- TRANSCRIPTS VIEW -->
+    <div class="view" id="v-transcripts">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Call Transcripts</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="transcriptSearch" type="text" placeholder="Search transcripts..." style="background:var(--bg-2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--t-1);width:200px" onkeyup="if(event.key==='Enter')loadTranscripts()">
+            <button class="btn" onclick="loadTranscripts()">Search</button>
+          </div>
+        </div>
+        <div class="panel-body flush">
+          <div class="t-wrap">
+            <table class="t">
+              <thead><tr><th>Time</th><th>Contact</th><th>Phone</th><th>Agent</th><th>Outcome</th><th>Duration</th><th></th></tr></thead>
+              <tbody id="transcriptsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div id="transcriptsLoadMore" style="text-align:center;padding:16px;display:none"><button class="btn" onclick="loadMoreTranscripts()">Load More</button></div>
+    </div>
+
+    <!-- TRANSCRIPT DETAIL MODAL -->
+    <div id="transcriptModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);justify-content:center;align-items:center" onclick="if(event.target===this)closeTranscriptModal()">
+      <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:12px;width:680px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:600;font-size:15px" id="tm-title">Call Transcript</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t-3);margin-top:2px" id="tm-meta"></div>
+          </div>
+          <button class="btn ghost" onclick="closeTranscriptModal()" style="font-size:16px">✕</button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:20px" id="tm-body"></div>
+      </div>
+    </div>
+
+    <!-- AGENTS VIEW -->
+    <div class="view" id="v-agents">
+      <div class="agent-detail-tabs">
+        <div class="adt active" onclick="switchAgent('alex',this)">Alex · Voice Support</div>
+        <div class="adt" onclick="switchAgent('maya',this)">Maya · Outbound Sales</div>
+      </div>
+      <div id="agentDetail"></div>
+    </div>
+
+    <!-- ANALYTICS VIEW -->
+    <div class="view" id="v-analytics">
+      <div class="section-title">Analytics</div>
+      <div class="kpi-grid">
+        <div class="kpi green" onclick="navigate('contacts');filterContacts('converted',null)" style="cursor:pointer"><div class="kpi-l">Conversion Rate</div><div class="kpi-v" id="a-conversion">—</div></div>
+        <div class="kpi blue" onclick="navigate('calls')" style="cursor:pointer"><div class="kpi-l">Total Calls</div><div class="kpi-v" id="a-total">—</div></div>
+        <div class="kpi amber" onclick="navigate('contacts');filterContacts('interested',null)" style="cursor:pointer"><div class="kpi-l">Interested</div><div class="kpi-v" id="a-interested">—</div></div>
+        <div class="kpi" style="background:rgba(167,139,250,.15);color:var(--violet)" onclick="navigate('contacts');filterContacts('callback',null)" style="cursor:pointer"><div class="kpi-l">Callbacks</div><div class="kpi-v" id="a-callbacks">—</div></div>
+        <div class="kpi red" onclick="navigate('contacts');filterContacts('not-interested',null)" style="cursor:pointer"><div class="kpi-l">Not Interested</div><div class="kpi-v" id="a-notinterested">—</div></div>
+        <div class="kpi" style="background:rgba(239,68,68,.12);color:#ef4444" onclick="navigate('contacts');filterContacts('dnc',null)" style="cursor:pointer"><div class="kpi-l">DNC Flagged</div><div class="kpi-v" id="a-dnc">—</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><div class="panel-head"><div class="panel-title">Funnel</div></div><div class="panel-body"><div id="analyticsFunnel"></div></div></div>
+        <div class="panel"><div class="panel-head"><div class="panel-title">Agent Performance</div></div><div class="panel-body flush"><div class="t-wrap"><table class="t"><thead><tr><th>Agent</th><th>Calls</th><th>Avg Duration</th><th>Conversions</th><th>Rate</th></tr></thead><tbody id="analyticsAgents"></tbody></table></div></div></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title">Dispositions</div></div><div class="panel-body"><div id="analyticsDispositions"></div></div></div>
+    </div>
+
+    <!-- SEGMENTS VIEW -->
+    <div class="view" id="v-segments">
+      <div class="section-title">Saved Segments</div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Segments</div>
+          <button class="btn primary" onclick="showSegmentForm()">+ New Segment</button>
+        </div>
+        <div class="panel-body flush">
+          <div class="t-wrap">
+            <table class="t">
+              <thead><tr><th>Name</th><th>Filters</th><th>Created</th><th></th></tr></thead>
+              <tbody id="segmentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="segmentFormWrap" style="display:none">
+        <div class="spacer"></div>
+        <div class="section-title" id="segmentFormTitle">New Segment</div>
+        <div class="panel">
+          <div class="panel-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div>
+                <div class="config-l" style="margin-bottom:6px">Segment Name</div>
+                <input class="fsel" id="segName" placeholder="e.g. High-priority callbacks" style="width:100%">
+              </div>
+              <div>
+                <div class="config-l" style="margin-bottom:6px">Status</div>
+                <select class="fsel" id="segStatus" style="width:100%">
+                  <option value="">Any</option>
+                  <option value="pending">Pending</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="callback">Callback</option>
+                  <option value="converted">Converted</option>
+                  <option value="dnc">DNC</option>
+                  <option value="no-answer">No Answer</option>
+                </select>
+              </div>
+              <div>
+                <div class="config-l" style="margin-bottom:6px">Priority</div>
+                <select class="fsel" id="segPriority" style="width:100%">
+                  <option value="">Any</option>
+                  <option value="high">High</option>
+                  <option value="med">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div>
+                <div class="config-l" style="margin-bottom:6px">Min Score</div>
+                <input class="fsel" id="segScoreMin" type="number" placeholder="0" style="width:100%">
+              </div>
+              <div>
+                <div class="config-l" style="margin-bottom:6px">Campaign</div>
+                <select class="fsel" id="segCampaign" style="width:100%">
+                  <option value="">Any</option>
+                </select>
+              </div>
+              <div>
+                <div class="config-l" style="margin-bottom:6px">Has Been Called</div>
+                <select class="fsel" id="segCalled" style="width:100%">
+                  <option value="">Any</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:16px">
+              <button class="btn primary" onclick="saveSegment()">Save Segment</button>
+              <button class="btn" onclick="hideSegmentForm()">Cancel</button>
+              <div style="flex:1"></div>
+              <button class="btn" onclick="previewSegment()">Preview Matches</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="segmentResults" style="display:none">
+        <div class="spacer"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+          <div class="section-title" style="margin:0">Results <span id="segResultCount" style="font-weight:400;font-size:11px;color:var(--t-3)"></span></div>
+          <select class="fsel" id="segCampaignSelect" style="width:200px;font-size:12px;padding:6px 10px">
+            <option value="">Select campaign...</option>
+          </select>
+          <button class="btn primary" style="font-size:12px;padding:6px 14px" onclick="assignSegmentToCampaign()">Send to Campaign</button>
+        </div>
+        <div class="panel">
+          <div class="panel-body flush">
+            <div class="t-wrap">
+              <table class="t">
+                <thead><tr><th>Name</th><th>Phone</th><th>Score</th><th>Priority</th><th>Status</th></tr></thead>
+                <tbody id="segResultsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div class="view" id="v-settings">
+      <div class="section-title">Provider Limits</div>
+      <div id="providerLimitsPanel" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+        <div class="panel"><div class="panel-body" style="text-align:center;color:var(--t-3)">Loading Vapi limits...</div></div>
+        <div class="panel"><div class="panel-body" style="text-align:center;color:var(--t-3)">Loading Twilio limits...</div></div>
+      </div>
+      <div class="section-title">Campaigns</div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Manage Campaigns</div>
+          <button class="btn primary" onclick="showCampaignForm()">+ New Campaign</button>
+        </div>
+        <div class="panel-body flush">
+          <div class="t-wrap">
+            <table class="t">
+              <thead><tr><th>Name</th><th>Priority</th><th>Status</th><th>Contacts</th><th></th></tr></thead>
+              <tbody id="campaignsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAMPAIGN FORM MODAL -->
+      <div id="campaignFormModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:20px;">
+        <div class="panel" style="width:100%;max-width:800px;max-height:90vh;overflow-y:auto;background:var(--bg-1)">
+          <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg-1);z-index:10;border-bottom:1px solid var(--border)">
+            <div class="panel-title" id="campaignFormTitle">New Campaign</div>
+            <button class="btn ghost" onclick="hideCampaignForm()" style="font-size:18px;padding:0 8px;line-height:1">&times;</button>
+          </div>
+          <div class="panel-body">
+            <div id="campaignTabs" style="display:flex;gap:20px;border-bottom:1px solid var(--border);margin-bottom:20px;display:none;">
+              <div class="tab-link active" onclick="switchCampTab('settings')" style="padding-bottom:10px;cursor:pointer;font-weight:600;font-size:13px;border-bottom:2px solid var(--amber);color:var(--amber)">Settings</div>
+              <div class="tab-link" onclick="switchCampTab('contacts')" style="padding-bottom:10px;cursor:pointer;font-weight:600;font-size:13px;border-bottom:2px solid transparent;color:var(--t-2)">Contacts</div>
+              <div class="tab-link" onclick="switchCampTab('sessions')" style="padding-bottom:10px;cursor:pointer;font-weight:600;font-size:13px;border-bottom:2px solid transparent;color:var(--t-2)">Active Sessions</div>
+              <div class="tab-link" onclick="switchCampTab('history')" style="padding-bottom:10px;cursor:pointer;font-weight:600;font-size:13px;border-bottom:2px solid transparent;color:var(--t-2)">Call History</div>
+            </div>
+
+            <!-- TAB: SETTINGS -->
+            <div id="campTabSettings" class="camp-tab-content">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:end">
+                <div>
+                <div class="config-l" style="margin-bottom:6px">Campaign Name</div>
+                <input class="fsel" id="campName" placeholder="e.g. Q2 Renewal Outreach" style="width:100%">
+              </div>
+              <div>
+                <div class="config-l" style="margin-bottom:6px">Default Priority</div>
+                <select class="fsel" id="campPriority" style="width:100%">
+                  <option value="med">Medium</option>
+                  <option value="high">High</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div>
+                <div class="config-l" style="margin-bottom:6px">Status</div>
+                <select class="fsel" id="campStatus" style="width:100%">
+                  <option value="draft">Draft</option>
+                  <option value="active">Active</option>
+                  <option value="paused">Paused</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <div class="config-l" style="margin-bottom:6px">Description</div>
+              <input class="fsel" id="campDesc" placeholder="Optional description" style="width:100%">
+            </div>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+              <div class="config-l" style="margin-bottom:10px;color:var(--amber)">Dialer Settings</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:end">
+                <div>
+                  <div class="config-l" style="margin-bottom:4px">Delay Between Calls (sec)</div>
+                  <input class="fsel" id="campDelay" type="number" value="10" min="0" style="width:100%">
+                </div>
+                <div>
+                  <div class="config-l" style="margin-bottom:4px">Calls Per Hour</div>
+                  <input class="fsel" id="campCallsPerHour" type="number" value="60" min="1" style="width:100%">
+                </div>
+                <div>
+                  <div class="config-l" style="margin-bottom:4px">Max Concurrent</div>
+                  <input class="fsel" id="campMaxConcurrent" type="number" value="1" min="1" max="5" style="width:100%">
+                </div>
+                <div>
+                  <div class="config-l" style="margin-bottom:4px">Break After N Calls</div>
+                  <input class="fsel" id="campBreakAfter" type="number" value="20" min="0" style="width:100%">
+                </div>
+                <div>
+                  <div class="config-l" style="margin-bottom:4px">Break Duration (sec)</div>
+                  <input class="fsel" id="campBreakDuration" type="number" value="300" min="0" style="width:100%">
+                </div>
+                <div>
+                  <div class="config-l" style="margin-bottom:4px">Max Retries (No-Answer)</div>
+                  <input class="fsel" id="campMaxRetries" type="number" value="3" min="0" max="10" style="width:100%">
+                </div>
+                <div>
+                  <div class="config-l" style="margin-bottom:4px">No-Answer Retry Delay (hours)</div>
+                  <input class="fsel" id="campNoAnswerDelay" type="number" value="4" min="0.25" max="48" step="0.25" style="width:100%">
+                </div>
+              </div>
+            </div>
+            <!-- Callback Retry Settings -->
+            <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+              <div style="font-size:11px;font-weight:700;color:var(--t-2);letter-spacing:.06em;margin-bottom:10px">CALLBACK RETRY</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface-2,rgba(255,255,255,.04));border-radius:6px;border:1px solid var(--border)">
+                  <input type="checkbox" id="campAutoCallback" style="accent-color:var(--amber);width:15px;height:15px;cursor:pointer">
+                  <div>
+                    <div style="font-size:12px;font-weight:600;color:var(--t-1)">Auto-retry Callbacks</div>
+                    <div style="font-size:10px;color:var(--t-3);margin-top:1px">Automatically call back contacts who said "call me later"</div>
+                  </div>
+                </div>
+                <div id="campCallbackDelayWrap">
+                  <div class="config-l" style="margin-bottom:4px">Callback Delay (hours)</div>
+                  <input class="fsel" id="campCallbackDelay" type="number" value="2" min="0.25" max="48" step="0.25" style="width:100%">
+                </div>
+                <div id="campMaxCallbackRetriesWrap">
+                  <div class="config-l" style="margin-bottom:4px">Max Callback Retries</div>
+                  <input class="fsel" id="campMaxCallbackRetries" type="number" value="2" min="1" max="10" style="width:100%">
+                </div>
+              </div>
+            </div>
+            <!-- Interested Retry Settings -->
+            <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+              <div style="font-size:11px;font-weight:700;color:var(--t-2);letter-spacing:.06em;margin-bottom:10px">INTERESTED RETRY</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                <div id="campInterestedDelayWrap">
+                  <div class="config-l" style="margin-bottom:4px">Interested Delay (hours)</div>
+                  <input class="fsel" id="campInterestedDelay" type="number" value="3" min="0.25" max="48" step="0.25" style="width:100%">
+                </div>
+                <div id="campMaxInterestedRetriesWrap">
+                  <div class="config-l" style="margin-bottom:4px">Max Interested Retries</div>
+                  <input class="fsel" id="campMaxInterestedRetries" type="number" value="2" min="1" max="10" style="width:100%">
+                </div>
+              </div>
+              <div style="font-size:10px;color:var(--t-3);margin-top:4px">Requires "Auto-retry Callbacks" above to be enabled</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:16px;align-items:center">
+              <button class="btn primary" id="campSaveBtn" onclick="saveCampaign()">Save Campaign</button>
+              <button class="btn" onclick="hideCampaignForm()">Cancel</button>
+              <div style="flex:1"></div>
+              <div id="campCascadeWrap" style="display:none;font-size:12px;color:var(--t-2)">
+                <label><input type="checkbox" id="campCascade" style="accent-color:var(--amber)"> Apply priority to all contacts in this campaign</label>
+              </div>
+            </div>
+            </div> <!-- END TAB: SETTINGS -->
+
+            <!-- TAB: CONTACTS -->
+            <div id="campTabContacts" class="camp-tab-content" style="display:none">
+              <div class="t-wrap">
+                <table class="t">
+                  <thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Next Call</th><th></th></tr></thead>
+                  <tbody id="campContactsBody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB: SESSIONS -->
+            <div id="campTabSessions" class="camp-tab-content" style="display:none">
+              <div class="t-wrap">
+                <table class="t">
+                  <thead><tr><th>Status</th><th>Calls</th><th>Connected</th><th>Duration</th></tr></thead>
+                  <tbody id="campSessionsBody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB: HISTORY -->
+            <div id="campTabHistory" class="camp-tab-content" style="display:none">
+              <div class="t-wrap">
+                <table class="t">
+                  <thead><tr><th>Contact</th><th>Phone</th><th>Outcome</th><th>Duration</th><th>When</th></tr></thead>
+                  <tbody id="campHistoryBody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="section-title">Quick Dial</div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Call Any Number</div>
+          <span class="panel-meta">Maya will call and follow her script</span>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex;gap:10px;align-items:center">
+            <input type="text" id="quickDialPhone" placeholder="+1 555 123 4567 or 92 345 1234567" style="flex:1;background:var(--bg-2);border:1px solid var(--border);border-radius:7px;padding:9px 14px;font-size:13px;color:var(--t-1);outline:none" onkeydown="if(event.key==='Enter')quickDial()">
+            <select id="quickDialAgent" style="background:var(--bg-2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;font-size:12px;color:var(--t-1);outline:none">
+              <option value="11111111-1111-1111-1111-111111111111">Maya (Outbound)</option>
+              <option value="22222222-2222-2222-2222-222222222222">Alex (Inbound)</option>
+            </select>
+            <button class="btn primary" onclick="quickDial()" id="quickDialBtn" style="padding:9px 18px;white-space:nowrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="14" height="14"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+              Call Now
+            </button>
+          </div>
+          <div id="quickDialStatus" style="margin-top:10px;font-size:12px;color:var(--t-2);display:none"></div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="section-title">Dialer</div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Active Dialer Sessions</div>
+          <button class="btn" onclick="loadDialerStatus()" style="font-size:11px;padding:4px 8px">Refresh</button>
+        </div>
+        <div class="panel-body flush">
+          <div class="t-wrap">
+            <table class="t">
+              <thead><tr><th>Campaign</th><th>Status</th><th>Calls</th><th>Connected</th><th></th></tr></thead>
+              <tbody id="dialerBody"><tr><td colspan="5" class="empty">No active sessions</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="section-title">Dialer History</div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Outbound Calls</div>
+          <button class="btn" onclick="loadDialerHistory()" style="font-size:11px;padding:4px 8px">Refresh</button>
+        </div>
+        <div class="panel-body flush">
+          <div class="t-wrap">
+            <table class="t">
+              <thead><tr><th>Contact</th><th>Phone</th><th>Campaign</th><th>Agent</th><th>Outcome</th><th>Duration</th><th>When</th></tr></thead>
+              <tbody id="dialerHistoryBody"><tr><td colspan="7" class="empty">No outbound calls yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="section-title">Calling Windows</div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Configure Call Windows</div><span class="panel-meta">Outbound dials are paused outside these hours</span></div>
+        <div class="panel-body">
+          <div class="t-wrap"><table class="t"><thead><tr><th>Day</th><th>Start</th><th>End</th><th>Timezone</th><th></th></tr></thead><tbody id="windowsBody"></tbody></table></div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <select class="fsel" id="winDay" style="width:140px">
+              <option value="0">Sunday</option><option value="1" selected>Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+              <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+            </select>
+            <input type="time" class="fsel" id="winStart" value="10:00" style="width:100px">
+            <span style="color:var(--t-3)">→</span>
+            <input type="time" class="fsel" id="winEnd" value="18:00" style="width:100px">
+            <select class="fsel" id="winTz" style="width:160px">
+              <option>America/New_York</option><option>America/Chicago</option>
+              <option>America/Denver</option><option>America/Los_Angeles</option>
+              <option>Australia/Sydney</option><option>Pacific/Auckland</option>
+            </select>
+            <button class="btn primary" onclick="addCallWindow()">Add Window</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast">
+  <svg class="toast-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Done</span>
+</div>
+
+<div id="cascadeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center">
+  <div style="background:var(--bg-1);border:1px solid var(--border-2);border-radius:var(--radius);padding:24px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin-bottom:10px">Update Campaign Priority?</div>
+    <div style="font-size:13px;color:var(--t-2);margin-bottom:18px" id="cascadeMsg"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" onclick="closeCascadeModal()">Cancel</button>
+      <button class="btn primary" id="cascadeConfirmBtn" onclick="confirmCascade()">Update All Contacts</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALL OUTCOME MODAL -->
+<div id="outcomeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center">
+  <div style="background:var(--bg-1);border:1px solid var(--border-2);border-radius:var(--radius);padding:24px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin-bottom:4px">Log Call Result</div>
+    <div style="font-size:12px;color:var(--t-3);margin-bottom:16px" id="outcomeContactInfo"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <button class="btn" onclick="logOutcome('converted')" style="padding:12px;justify-content:center;border-color:var(--green);color:var(--green)">✓ Converted</button>
+      <button class="btn" onclick="logOutcome('interested')" style="padding:12px;justify-content:center;border-color:var(--blue);color:var(--blue)">★ Interested</button>
+      <button class="btn" onclick="logOutcome('callback')" style="padding:12px;justify-content:center;border-color:var(--violet);color:var(--violet)">↺ Callback</button>
+      <button class="btn" onclick="logOutcome('no-answer')" style="padding:12px;justify-content:center">⊘ No Answer</button>
+      <button class="btn" onclick="logOutcome('dnc')" style="padding:12px;justify-content:center;border-color:var(--red);color:var(--red)">✕ DNC</button>
+      <button class="btn" onclick="logOutcome('pending')" style="padding:12px;justify-content:center">— Pending</button>
+    </div>
+    <div id="callbackFields" style="display:none;margin-bottom:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><div class="config-l" style="margin-bottom:4px">Callback Date</div><input type="date" class="fsel" id="callbackDate" style="width:100%"></div>
+        <div><div class="config-l" style="margin-bottom:4px">Callback Time</div><input type="time" class="fsel" id="callbackTime" style="width:100%"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:14px"><div class="config-l" style="margin-bottom:4px">Notes</div><textarea class="fsel" id="outcomeNotes" rows="2" placeholder="Optional notes about this call…" style="width:100%;resize:vertical"></textarea></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" onclick="closeOutcomeModal()">Cancel</button>
+      <button class="btn primary" onclick="submitOutcome()">Save Result</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT DETAIL MODAL -->
+<div id="contactDetailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center">
+  <div style="background:var(--bg-1);border:1px solid var(--border-2);border-radius:var(--radius);padding:24px;max-width:600px;width:100%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700" id="cdName"></div>
+        <div class="t-mono" style="font-size:13px;color:var(--amber);margin-top:2px" id="cdPhone"></div>
+      </div>
+      <button class="btn ghost" onclick="closeContactDetail()" style="font-size:18px">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px" id="cdMeta"></div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button class="btn" onclick="editContactFromDetail()">✏ Edit</button>
+      <button class="btn" onclick="deleteContactFromDetail()" style="color:var(--red)">🗑 Delete</button>
+      <button class="btn" onclick="checkPaymentFromDetail()" style="color:var(--amber)">💳 Check Payment</button>
+    </div>
+    <div class="section-title" style="margin-top:16px">Call History</div>
+    <div id="cdCallHistory"></div>
+  </div>
+</div>
+
+<!-- CONTACT CREATE/EDIT MODAL -->
+<div id="contactFormModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center">
+  <div style="background:var(--bg-1);border:1px solid var(--border-2);border-radius:var(--radius);padding:24px;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin-bottom:16px" id="cfTitle">New Contact</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><div class="config-l" style="margin-bottom:4px">Name *</div><input class="fsel" id="cfName" style="width:100%"></div>
+      <div><div class="config-l" style="margin-bottom:4px">Phone *</div><input class="fsel" id="cfPhone" style="width:100%"></div>
+      <div><div class="config-l" style="margin-bottom:4px">Email</div><input class="fsel" id="cfEmail" style="width:100%"></div>
+      <div><div class="config-l" style="margin-bottom:4px">Company</div><input class="fsel" id="cfCompany" style="width:100%"></div>
+      <div><div class="config-l" style="margin-bottom:4px">Plan</div><input class="fsel" id="cfPlan" style="width:100%"></div>
+      <div><div class="config-l" style="margin-bottom:4px">State</div><input class="fsel" id="cfState" style="width:100%"></div>
+      <div><div class="config-l" style="margin-bottom:4px">Score</div><input class="fsel" id="cfScore" type="number" value="0" style="width:100%"></div>
+      <div><div class="config-l" style="margin-bottom:4px">Priority</div><select class="fsel" id="cfPriority" style="width:100%"><option value="med">Medium</option><option value="high">High</option><option value="low">Low</option></select></div>
+      <div style="grid-column:1/-1"><div class="config-l" style="margin-bottom:4px">Campaign</div><select class="fsel" id="cfCampaign" style="width:100%"><option value="">No campaign</option></select></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end">
+      <button class="btn" onclick="closeContactForm()">Cancel</button>
+      <button class="btn primary" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   CONFIG
+   ═══════════════════════════════════════════ */
+const API = window.location.origin;
+let pendingContactCount = 0;
+let contactsPage = 1;
+const CONTACTS_PER_PAGE = 30;
+let callsPage = 1;
+const CALLS_PER_PAGE = 50;
+let contactsCurrentFilter = null;
+let contactsCurrentSearch = null;
+function getApiKey() { return sessionStorage.getItem('crm_api_key') || ''; }
+
+async function api(path, opts = {}) {
+  const res = await fetch(`${API}/api${path}`, {
+    headers: { 'Content-Type': 'application/json', 'x-api-key': getApiKey(), ...opts.headers },
+    ...opts
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+/* ═══════════════════════════════════════════
+   NAV
+   ═══════════════════════════════════════════ */
+const VIEW_TITLES = {
+  dashboard: 'Dashboard', import: 'Lead Import', queue: 'Call Queue',
+  contacts: 'Contacts', calls: 'Call Log', transcripts: 'Transcripts',
+  agents: 'AI Agents', analytics: 'Analytics', settings: 'Campaigns', segments: 'Segments'
+};
+const ACTION_LABELS = {
+  dashboard: { label: 'New Lead', icon: '+' }, import: { label: 'Import Another', icon: '↑' },
+  queue: { label: 'Start Calling', icon: '▶' }, contacts: { label: 'Add Contact', icon: '+' },
+  calls: { label: 'Export CSV', icon: '↓' }, transcripts: { label: 'Export CSV', icon: '↓' },
+  agents: { label: 'Save Config', icon: '✓' },
+  analytics: { label: 'Export Report', icon: '↓' }, settings: { label: 'New Campaign', icon: '+' },
+  segments: { label: 'New Segment', icon: '+' }
+};
+
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('v-' + view);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.querySelector(`.nav-item[data-view="${view}"]`);
+  if (nav) nav.classList.add('active');
+  document.getElementById('tb-title').textContent = VIEW_TITLES[view] || view;
+  document.getElementById('tb-action').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> ${ACTION_LABELS[view]?.label || 'Action'}`;
+  document.getElementById('tb-action').onclick = () => handleTopAction(view);
+  document.querySelector('.content').scrollTop = 0;
+}
+
+document.querySelectorAll('.nav-item').forEach(n => {
+  n.addEventListener('click', () => navigate(n.dataset.view));
+});
+
+/* ─── EXPORT CALLS CSV ─── */
+async function exportCallsCSV() {
+  try {
+    const calls = await api('/calls?limit=500');
+    if (!calls || calls.length === 0) { showToast('No calls to export.'); return; }
+    const headers = ['Time', 'Contact', 'Phone', 'Agent', 'Type', 'Outcome', 'Duration (s)'];
+    const rows = calls.map(c => [
+      c.called_at || '',
+      c.contact_name || 'Unknown',
+      c.contact_phone || '',
+      c.agent || '',
+      c.type || '',
+      c.outcome || '',
+      c.duration || 0
+    ]);
+    downloadCSV(headers, rows, 'call-log.csv');
+    showToast(`Exported ${calls.length} calls`);
+  } catch (e) {
+    showToast('Export failed: ' + e.message);
+  }
+}
+
+/* ─── EXPORT ANALYTICS CSV ─── */
+async function exportAnalyticsCSV() {
+  try {
+    const [analytics, leads, calls] = await Promise.all([
+      api('/analytics?period=30days'),
+      api('/leads?limit=1000'),
+      api('/calls?limit=1000')
+    ]);
+
+    // Summary sheet
+    const summaryHeaders = ['Metric', 'Value'];
+    const summaryRows = [
+      ['Conversion Rate', (analytics.conversion_rate || 0) + '%'],
+      ['Total Calls', analytics.funnel?.dialed || 0],
+      ['Connected', analytics.funnel?.connected || 0],
+      ['Interested', analytics.funnel?.interested || 0],
+      ['Converted', analytics.funnel?.converted || 0],
+      ['Not Interested', analytics.funnel?.not_interested || 0],
+      ['DNC', analytics.funnel?.dnc || 0],
+      ['No Answer', analytics.funnel?.no_answer || 0],
+      ['Total Leads', leads.length || 0]
+    ];
+
+    // Leads sheet
+    const leadsHeaders = ['Name', 'Phone', 'Email', 'Company', 'Score', 'Priority', 'Status', 'Campaign'];
+    const leadsRows = (leads || []).map(l => [
+      l.name || '', l.phone || '', l.email || '', l.company || '',
+      l.score || 0, l.priority || 'med', l.status || '', l.campaign_name || ''
+    ]);
+
+    // Calls sheet
+    const callsHeaders = ['Time', 'Contact', 'Phone', 'Agent', 'Outcome', 'Duration'];
+    const callsRows = (calls || []).map(c => [
+      c.called_at || '', c.contact_name || '', c.contact_phone || '',
+      c.agent || '', c.outcome || '', c.duration || 0
+    ]);
+
+    // Build multi-sheet CSV
+    let csv = '=== SUMMARY ===\n';
+    csv += summaryHeaders.join(',') + '\n';
+    csv += summaryRows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    csv += '\n\n=== LEADS ===\n';
+    csv += leadsHeaders.join(',') + '\n';
+    csv += leadsRows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    csv += '\n\n=== CALLS ===\n';
+    csv += callsHeaders.join(',') + '\n';
+    csv += callsRows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'analytics-report.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Analytics report exported');
+  } catch (e) {
+    showToast('Export failed: ' + e.message);
+  }
+}
+
+/* ─── SAVE SETTINGS ─── */
+async function saveSettings() {
+  const settings = {
+    winDay: document.getElementById('winDay')?.value,
+    winStart: document.getElementById('winStart')?.value,
+    winEnd: document.getElementById('winEnd')?.value,
+    winTz: document.getElementById('winTz')?.value
+  };
+  localStorage.setItem('crm_settings', JSON.stringify(settings));
+  showToast('Settings saved to local storage');
+}
+
+/* ─── AUTO-SCORE ─── */
+async function autoScore() {
+  showToast('Auto-scoring contacts...');
+  try {
+    const res = await api('/leads/auto-score', { method: 'POST' });
+    showToast('Scored ' + (res.scored || 0) + ' contacts');
+    loadQueue();
+  } catch (e) {
+    showToast('Auto-score failed: ' + e.message);
+  }
+}
+
+/* ─── START CALLING ─── */
+function startCalling() {
+  showToast('Use the Dialer button in Campaigns to start calling');
+  navigate('settings');
+}
+
+/* ─── DRAG AND DROP ─── */
+function dragStart(e) { if (e.dataTransfer && e.target) { e.dataTransfer.setData('text/plain', e.target.dataset?.idx || ''); e.target.style.opacity = '0.5'; } }
+function dragOver(e) { e.preventDefault(); }
+function dragDrop(e) { e.preventDefault(); e.target?.closest('tr')?.style.removeProperty('opacity'); }
+function dragEnd(e) { if (e.target) e.target.style.opacity = ''; }
+
+/* ─── CSV DOWNLOAD HELPER ─── */
+function downloadCSV(headers, rows, filename) {
+  const csv = headers.join(',') + '\n' +
+    rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function filterContacts(filter, btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  loadContacts(filter, null, false);
+}
+
+/* ═══════════════════════════════════════════
+   AGENTS
+   ═══════════════════════════════════════════ */
+const AGENT_META = {
+  alex: { name: 'Alex', role: 'Inbound Voice Support Agent', type: 'inbound', avatar: 'A', color: '#a78bfa', description: 'Voice-first inbound specialist. Handles support calls, billing, account issues.' },
+  maya: { name: 'Maya', role: 'Outbound Sales & Support Agent', type: 'outbound', avatar: 'M', color: '#f5a623', description: 'Drives outbound campaigns — cold outreach, renewal pushes, win-back.' }
+};
+
+function switchAgent(key, tab) {
+  if (tab) { document.querySelectorAll('.adt').forEach(t => t.classList.remove('active')); tab.classList.add('active'); }
+  renderAgentDetail(key);
+}
+
+function goAgent(key) {
+  navigate('agents');
+  document.querySelectorAll('.adt').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.adt').forEach((t) => { if (t.textContent.toLowerCase().startsWith(key)) t.classList.add('active'); });
+  renderAgentDetail(key);
+}
+
+async function renderAgentDetail(key) {
+  const a = AGENT_META[key];
+  const wrap = document.getElementById('agentDetail');
+  if (!a || !wrap) return;
+  let agentData = { config: { model: '—', voice: '—', phone: '—', language: 'en-US', mode: '—', avgLatency: '—', sessions: '0' }, tools: [], prompt: 'No prompt loaded.' };
+  try {
+    agentData = await api(`/agents/${key}`);
+  } catch (e) { console.warn('Load failed:', e); }
+  wrap.innerHTML = `
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-body" style="display:flex;gap:16px;align-items:flex-start">
+        <div class="agent-avatar ${key}" style="width:56px;height:56px;font-size:22px;border-radius:14px">${a.avatar}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700">${a.name}</div>
+            <span class="type-pill ${a.type}">${a.type === 'inbound' ? 'Inbound' : 'Outbound'}</span>
+          </div>
+          <div style="font-size:13px;color:var(--t-2)">${a.description}</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">Configuration</div>
+    <div class="config-grid">
+      <div class="config-item"><div class="config-l">Model</div><div class="config-v mono">${agentData.config?.model || '—'}</div></div>
+      <div class="config-item"><div class="config-l">Voice</div><div class="config-v mono">${agentData.config?.voice || '—'}</div></div>
+      <div class="config-item"><div class="config-l">Phone</div><div class="config-v mono">${agentData.config?.phone || '—'}</div></div>
+      <div class="config-item"><div class="config-l">Vapi ID</div><div class="config-v mono">${agentData.config?.vapi_agent_id || '—'}</div></div>
+      <div class="config-item"><div class="config-l">Mode</div><div class="config-v">${agentData.config?.mode || '—'}</div></div>
+      <div class="config-item"><div class="config-l">Avg Latency</div><div class="config-v mono">${agentData.config?.avgLatency || '—'}</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel"><div class="panel-head"><div class="panel-title">System Prompt</div></div><div class="panel-body"><div class="prompt-box">${agentData.prompt || 'No prompt file loaded.'}</div></div></div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Tools</div><span class="panel-meta">${(agentData.tools || []).length} active</span></div>
+        <div class="panel-body">
+          <div class="tools-list">
+            ${(agentData.tools || []).map(t => `
+              <div class="tool-row">
+                <div class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+                <div style="flex:1"><div class="tool-name">${t.name}()</div><div class="tool-desc">${t.desc}</div></div>
+                <span class="tool-status active">● Active</span>
+              </div>
+            `).join('') || '<div class="empty">No tools</div>'}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   IMPORT — PHASE 1: UPLOAD
+   ═══════════════════════════════════════════ */
+let previewId = null;
+let currentMapping = [];
+
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+
+if (uploadZone) {
+  uploadZone.addEventListener('click', () => fileInput.click());
+  ['dragenter','dragover'].forEach(ev => uploadZone.addEventListener(ev, e => { e.preventDefault(); uploadZone.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => uploadZone.addEventListener(ev, e => { e.preventDefault(); uploadZone.classList.remove('dragover'); }));
+  uploadZone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+  fileInput.addEventListener('change', e => { if (e.target.files.length) handleFile(e.target.files[0]); });
+}
+
+async function handleFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['csv', 'xlsx', 'xls'].includes(ext)) {
+    showToast('Invalid file type. Please upload a .csv, .xlsx, or .xls file.');
+    return;
+  }
+  const form = new FormData();
+  form.append('file', file);
+  document.getElementById('ufName').textContent = file.name;
+  document.getElementById('ufSize').textContent = formatSize(file.size);
+  document.getElementById('postUpload').style.display = 'block';
+  document.getElementById('importBtn').disabled = true;
+  document.getElementById('importBtn').innerHTML = 'Uploading...';
+
+  try {
+    const res = await fetch(`${API}/api/leads/upload`, {
+      method: 'POST', headers: { 'x-api-key': getApiKey() }, body: form
+    });
+    const data = await res.json();
+    if (!data.preview_id) { showToast('Upload failed: ' + (data.error || 'Unknown')); return; }
+
+    previewId = data.preview_id;
+    currentMapping = data.mapping;
+
+    document.getElementById('ufRows').textContent = data.total_rows + ' rows';
+
+    renderValidation(data.validation);
+    renderMapping(data.mapping, data.fields);
+    renderPreview(data.sample_rows, data.headers);
+    loadCampaignsForImport();
+    document.getElementById('importBtn').disabled = false;
+    document.getElementById('importBtn').innerHTML = `Import <span id="importCount">${data.validation.valid}</span> Records`;
+    showToast(`Loaded ${file.name} — ${data.total_rows} rows found`);
+  } catch (e) {
+    showToast('Upload failed: ' + e.message);
+  }
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function resetUpload() {
+  if (fileInput) fileInput.value = '';
+  previewId = null;
+  currentMapping = [];
+  document.getElementById('postUpload').style.display = 'none';
+  document.getElementById('validationGrid').style.display = 'none';
+  showToast('Upload cleared.');
+}
+
+/* ─── IMPORT HELPERS ─── */
+function renderValidation(v) {
+  document.getElementById('validationGrid').style.display = 'grid';
+  document.getElementById('val-valid').textContent = v.valid || 0;
+  document.getElementById('val-missing').textContent = v.missingPhone || 0;
+  document.getElementById('val-invalid').textContent = v.invalidFormat || 0;
+  document.getElementById('val-dupes').textContent = v.duplicates || 0;
+}
+
+function renderMapping(mapping, fields) {
+  const tbody = document.getElementById('mappingBody');
+  tbody.innerHTML = mapping.map((m, i) => {
+    const opts = fields.map(f =>
+      `<option value="${f.value}"${f.value === m.target ? ' selected' : ''}>${f.label}</option>`
+    ).join('');
+    const statusHtml = m.status === 'ok'
+      ? '<span class="map-status map-ok">✓ Mapped</span>'
+      : '<span class="map-status map-warn">⚠ Review</span>';
+    return `<tr>
+      <td><span class="csv-header">${escHtml(m.source)}</span></td>
+      <td><span class="csv-preview">${m.sample.map(s => `<span>${escHtml(s)}</span>`).join('')}</span></td>
+      <td><span class="map-arrow">→</span></td>
+      <td><select class="map-select${m.target === '__skip__' ? ' unmapped' : ''}" data-idx="${i}" onchange="updateMapping(${i}, this)">${opts}</select></td>
+      <td>${statusHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function updateMapping(idx, sel) {
+  currentMapping[idx].target = sel.value;
+  try {
+    const res = await fetch(`${API}/api/leads/mapping`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-api-key': getApiKey() },
+      body: JSON.stringify({ preview_id: previewId, mapping: currentMapping })
+    });
+    const data = await res.json();
+    if (data.validation) renderValidation(data.validation);
+  } catch (e) { console.warn('Load failed:', e); }
+}
+
+function renderPreview(rows, headers) {
+  const thead = document.getElementById('previewHead');
+  const tbody = document.getElementById('previewBody');
+  thead.innerHTML = '<tr><th>#</th>' + headers.map(h => `<th>${escHtml(h)}</th>`).join('') + '</tr>';
+  tbody.innerHTML = rows.map((r, i) =>
+    '<tr><td class="mono" style="color:var(--t-3)">' + String(i + 1).padStart(3, '0') + '</td>' +
+    headers.map(h => '<td>' + escHtml(r[h] || '') + '</td>').join('') + '</tr>'
+  ).join('');
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+async function loadCampaignsForImport() {
+  try {
+    const camps = await api('/campaigns');
+    const sel = document.getElementById('importCampaign');
+    sel.innerHTML = '<option value="">No campaign</option>' + camps.map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('');
+  } catch (e) { console.warn('Load failed:', e); }
+}
+
+/* ═══════════════════════════════════════════
+   IMPORT — PHASE 2: CONFIRM
+   ═══════════════════════════════════════════ */
+async function confirmImport() {
+  if (!previewId) { showToast('No file uploaded.'); return; }
+  const btn = document.getElementById('importBtn');
+  btn.disabled = true;
+  btn.textContent = 'Importing...';
+  try {
+    const data = await api('/leads/confirm', {
+      method: 'POST',
+      body: JSON.stringify({
+        preview_id: previewId,
+        campaign_id: document.getElementById('importCampaign').value || null,
+        skip_duplicates: document.getElementById('opt-dedup').checked,
+        add_to_queue: document.getElementById('opt-queue').checked,
+        priority_override: document.getElementById('importPriority').value || null,
+        auto_score: document.getElementById('opt-autoscore').checked,
+        batch_label: document.getElementById('importBatchLabel').value.trim() || null
+      })
+    });
+    if (data.success) {
+      const parts = [`✓ ${data.valid} imported`];
+      if (data.duplicates) parts.push(`${data.duplicates} dupes`);
+      if (data.errors) parts.push(`${data.errors} errors`);
+      if (data.scored) parts.push(`${data.scored} scored`);
+      showToast(parts.join(', '));
+      resetUpload();
+      loadQueue(); loadContacts(); loadCalls();
+    } else {
+      showToast('Error: ' + (data.error || 'Unknown'));
+    }
+  } catch (e) {
+    showToast('Import failed: ' + e.message);
+  }
+  btn.disabled = false;
+  btn.innerHTML = `Import <span id="importCount">0</span> Records`;
+}
+
+/* ═══════════════════════════════════════════
+   CALLING WINDOWS
+   ═══════════════════════════════════════════ */
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+async function loadCallWindows() {
+  try {
+    const rows = await api('/leads/windows');
+    const tbody = document.getElementById('windowsBody');
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No calling windows configured. Add one below.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(w => `
+      <tr>
+        <td>${DAY_NAMES[w.day_of_week] || 'Day ' + w.day_of_week}</td>
+        <td class="t-mono">${w.start_time?.slice(0, 5) || '—'}</td>
+        <td class="t-mono">${w.end_time?.slice(0, 5) || '—'}</td>
+        <td class="t-mono" style="color:var(--t-2)">${w.timezone || '—'}</td>
+        <td><button class="btn ghost" onclick="deleteCallWindow(${w.id})" style="color:var(--red)">✕</button></td>
+      </tr>
+    `).join('');
+  } catch (e) { console.warn('Load failed:', e); }
+}
+
+async function addCallWindow() {
+  const day = parseInt(document.getElementById('winDay').value);
+  const start = document.getElementById('winStart').value;
+  const end = document.getElementById('winEnd').value;
+  const tz = document.getElementById('winTz').value;
+  if (!start || !end) { showToast('Select start and end time.'); return; }
+  try {
+    await api('/leads/windows', {
+      method: 'POST',
+      body: JSON.stringify({ day_of_week: day, start_time: start + ':00', end_time: end + ':00', timezone: tz })
+    });
+    showToast('Calling window added.');
+    loadCallWindows();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function deleteCallWindow(id) {
+  if (!confirm('Delete this calling window?')) return;
+  try {
+    await api('/leads/windows/' + id, { method: 'DELETE' });
+    loadCallWindows();
+  } catch (e) { console.warn('Load failed:', e); }
+}
+
+/* ═══════════════════════════════════════════
+   CAMPAIGNS
+   ═══════════════════════════════════════════ */
+let editingCampaignId = null;
+
+async function loadCampaigns() {
+  document.body.style.cursor = 'wait';
+  try {
+    const [camps, autoRedialStatus] = await Promise.all([
+      api('/campaigns'),
+      api('/campaigns/auto-redial-status')
+    ]);
+    const autoRedialMap = {};
+    (autoRedialStatus || []).forEach(r => { autoRedialMap[r.id] = r; });
+
+    const tbody = document.getElementById('campaignsBody');
+    if (!tbody) return;
+    if (camps.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No campaigns yet. Create one to get started.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = camps.map(c => {
+      const ar = autoRedialMap[c.id];
+      const arEnabled = c.auto_redial_enabled;
+      const dueCount = ar ? ar.due_count : 0;
+      return `
+      <tr>
+        <td style="font-weight:500">${escHtml(c.name)}</td>
+        <td><span class="priority ${c.priority || 'med'}" style="cursor:default"><span class="priority-bar"></span>${(c.priority || 'med').toUpperCase()}</span></td>
+        <td><span class="chip ${c.status === 'active' ? 'green' : c.status === 'paused' ? 'amber' : 'gray'}">${c.status}</span></td>
+        <td class="t-mono">${c.contact_count || 0}</td>
+        <td style="display:flex;gap:6px;position:relative;align-items:center">
+          <button class="btn ghost" onclick="toggleAutoRedial(${c.id})" style="font-size:11px;padding:4px 8px;${arEnabled ? 'color:var(--green);border:1px solid var(--green)' : 'color:var(--t-3)'}" title="${arEnabled ? 'Auto-redial ON' : 'Auto-redial OFF'}">
+            ${arEnabled ? '⚡ Auto-Redial ON' : '○ Auto-Redial'}
+            ${arEnabled && dueCount > 0 ? `<span style="background:var(--green);color:#000;border-radius:8px;padding:1px 5px;font-size:9px;margin-left:3px">${dueCount} due</span>` : ''}
+          </button>
+          <div style="position:relative">
+            <button class="btn ghost" onclick="toggleDialerMenu(event, ${c.id})" style="font-size:11px;padding:4px 8px;color:var(--green)">Dial ▾</button>
+            <div id="dialerMenu-${c.id}" class="dialer-menu" style="display:none;position:absolute;right:0;top:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:10px;z-index:100;min-width:200px;box-shadow:0 4px 16px rgba(0,0,0,.4)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <div style="font-size:11px;font-weight:600;color:var(--t-1)">Dial statuses</div>
+                <span style="font-size:10px;color:var(--t-3);cursor:pointer" onclick="toggleAllStatuses(this, ${c.id})">select all</span>
+              </div>
+              <div id="dialerStatuses-${c.id}" style="display:flex;flex-direction:column;gap:2px">
+                <label class="dialer-status-row" style="border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:2px"><input type="checkbox" class="dialer-all-check" checked onchange="toggleAllDialStatuses(this, ${c.id})"> <span class="dialer-status-label" style="font-weight:600">All</span></label>
+                <label class="dialer-status-row"><input type="checkbox" class="dialer-status-check" value="pending" checked onchange="updateDialerCount(${c.id})"> <span class="dialer-status-label">Pending</span><span class="dialer-status-count" id="count-pending-${c.id}">—</span></label>
+                <label class="dialer-status-row"><input type="checkbox" class="dialer-status-check" value="callback" checked onchange="updateDialerCount(${c.id})"> <span class="dialer-status-label">Callbacks</span><span class="dialer-status-count" id="count-callback-${c.id}">—</span></label>
+                <label class="dialer-status-row"><input type="checkbox" class="dialer-status-check" value="interested" checked onchange="updateDialerCount(${c.id})"> <span class="dialer-status-label">Interested</span><span class="dialer-status-count" id="count-interested-${c.id}">—</span></label>
+                <label class="dialer-status-row"><input type="checkbox" class="dialer-status-check" value="completed" checked onchange="updateDialerCount(${c.id})"> <span class="dialer-status-label">Completed</span><span class="dialer-status-count" id="count-completed-${c.id}">—</span></label>
+                <label class="dialer-status-row"><input type="checkbox" class="dialer-status-check" value="not-interested" checked onchange="updateDialerCount(${c.id})"> <span class="dialer-status-label">Not Interested</span><span class="dialer-status-count" id="count-not-interested-${c.id}">—</span></label>
+                <label class="dialer-status-row"><input type="checkbox" class="dialer-status-check" value="no-answer" checked onchange="updateDialerCount(${c.id})"> <span class="dialer-status-label">No Answer</span><span class="dialer-status-count" id="count-no-answer-${c.id}">—</span></label>
+                <label class="dialer-status-row"><input type="checkbox" class="dialer-status-check" value="converted" checked onchange="updateDialerCount(${c.id})"> <span class="dialer-status-label">Converted</span><span class="dialer-status-count" id="count-converted-${c.id}">—</span></label>
+                <label class="dialer-status-row"><input type="checkbox" class="dialer-status-check" value="dnc" checked onchange="updateDialerCount(${c.id})"> <span class="dialer-status-label">DNC</span><span class="dialer-status-count" id="count-dnc-${c.id}">—</span></label>
+              </div>
+              <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:10px;color:var(--t-3)"><span id="dialerSelectedCount-${c.id}">0</span> selected</span>
+                <button class="btn" onclick="startDialerWithStatuses(${c.id})" style="font-size:11px;padding:4px 12px;background:var(--green);color:#000;border-radius:4px">Start</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn ghost" onclick="editCampaign(${c.id})" style="font-size:11px;padding:4px 8px">Edit</button>
+          <div style="position:relative">
+            <button class="btn ghost" onclick="toggleCampaignMore(event, ${c.id})" style="font-size:11px;padding:4px 8px">⋮</button>
+            <div id="campMore-${c.id}" class="dialer-menu" style="display:none;position:absolute;right:0;top:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:6px;z-index:100;min-width:160px;box-shadow:0 4px 16px rgba(0,0,0,.4)">
+              <button class="camp-more-btn" onclick="viewCampaignCalls(${c.id}, '${escHtml(c.name)}')">📞 View Calls</button>
+              <button class="camp-more-btn" onclick="duplicateCampaign(${c.id})">📋 Duplicate</button>
+              <button class="camp-more-btn" onclick="exportCampaignContacts(${c.id}, '${escHtml(c.name)}')">↓ Export Contacts</button>
+              <button class="camp-more-btn" onclick="pauseCampaign(${c.id}, '${c.status}')">${c.status === 'active' ? '⏸ Pause' : c.status === 'paused' ? '▶ Resume' : '● Set Active'}</button>
+              <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+              <button class="camp-more-btn" style="color:var(--red)" onclick="deleteCampaign(${c.id})">🗑 Delete</button>
+            </div>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch (e) { console.warn('Load failed:', e); }
+  document.body.style.cursor = '';
+}
+
+function showCampaignForm(camp) {
+  editingCampaignId = camp ? camp.id : null;
+  document.getElementById('campaignFormModal').style.display = 'flex';
+  document.getElementById('campaignFormTitle').textContent = camp ? 'Edit Campaign' : 'New Campaign';
+  document.getElementById('campName').value = camp ? camp.name : '';
+  document.getElementById('campPriority').value = camp ? (camp.priority || 'med') : 'med';
+  document.getElementById('campStatus').value = camp ? camp.status : 'draft';
+  document.getElementById('campDesc').value = camp ? (camp.description || '') : '';
+  document.getElementById('campDelay').value = camp ? (camp.delay_between_calls ?? 10) : 10;
+  document.getElementById('campCallsPerHour').value = camp ? (camp.calls_per_hour ?? 60) : 60;
+  document.getElementById('campMaxConcurrent').value = camp ? (camp.max_concurrent ?? 1) : 1;
+  document.getElementById('campBreakAfter').value = camp ? (camp.break_after ?? 20) : 20;
+  document.getElementById('campBreakDuration').value = camp ? (camp.break_duration ?? 300) : 300;
+  document.getElementById('campMaxRetries').value = camp ? (camp.max_retries ?? 3) : 3;
+  document.getElementById('campNoAnswerDelay').value = camp ? (camp.no_answer_delay_hours ?? 4) : 4;
+  // Callback settings
+  const autoCallback = camp ? !!(camp.auto_callback) : false;
+  document.getElementById('campAutoCallback').checked = autoCallback;
+  document.getElementById('campCallbackDelay').value = camp ? (camp.callback_delay_hours ?? 2) : 2;
+  document.getElementById('campMaxCallbackRetries').value = camp ? (camp.max_callback_retries ?? 2) : 2;
+  // Dim callback fields when toggle is off
+  document.getElementById('campCallbackDelayWrap').style.opacity = autoCallback ? '1' : '0.4';
+  document.getElementById('campMaxCallbackRetriesWrap').style.opacity = autoCallback ? '1' : '0.4';
+  document.getElementById('campAutoCallback').onchange = function() {
+    const on = this.checked;
+    document.getElementById('campCallbackDelayWrap').style.opacity = on ? '1' : '0.4';
+    document.getElementById('campMaxCallbackRetriesWrap').style.opacity = on ? '1' : '0.4';
+    document.getElementById('campInterestedDelayWrap').style.opacity = on ? '1' : '0.4';
+    document.getElementById('campMaxInterestedRetriesWrap').style.opacity = on ? '1' : '0.4';
+  };
+  // Interested settings (shares auto_callback toggle)
+  document.getElementById('campInterestedDelay').value = camp ? (camp.interested_delay_hours ?? 3) : 3;
+  document.getElementById('campMaxInterestedRetries').value = camp ? (camp.max_interested_retries ?? 2) : 2;
+  document.getElementById('campInterestedDelayWrap').style.opacity = autoCallback ? '1' : '0.4';
+  document.getElementById('campMaxInterestedRetriesWrap').style.opacity = autoCallback ? '1' : '0.4';
+  document.getElementById('campCascadeWrap').style.display = camp ? 'block' : 'none';
+  document.getElementById('campCascade').checked = false;
+
+  // Tabs
+  if (camp) {
+    document.getElementById('campaignTabs').style.display = 'flex';
+    switchCampTab('settings');
+    loadCampContacts(camp.id);
+    loadCampSessions(camp.id);
+    loadCampHistory(camp.id);
+  } else {
+    document.getElementById('campaignTabs').style.display = 'none';
+    switchCampTab('settings');
+  }
+}
+
+function hideCampaignForm() {
+  document.getElementById('campaignFormModal').style.display = 'none';
+  editingCampaignId = null;
+}
+
+async function editCampaign(id) {
+  try {
+    const camp = await api('/campaigns/' + id);
+    showCampaignForm(camp);
+  } catch (e) {
+    showToast('Failed to load campaign');
+  }
+}
+
+function switchCampTab(tabId) {
+  document.querySelectorAll('.camp-tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('#campaignTabs .tab-link').forEach(el => {
+    el.classList.remove('active');
+    el.style.borderBottomColor = 'transparent';
+    el.style.color = 'var(--t-2)';
+  });
+  
+  const content = document.getElementById('campTab' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
+  if (content) content.style.display = 'block';
+  
+  const link = Array.from(document.querySelectorAll('#campaignTabs .tab-link')).find(el => el.textContent.toLowerCase().includes(tabId.replace('sessions', 'active')));
+  if (link) {
+    link.classList.add('active');
+    link.style.borderBottomColor = 'var(--amber)';
+    link.style.color = 'var(--amber)';
+  }
+}
+
+async function loadCampContacts(campaignId) {
+  try {
+    const res = await api('/contacts?limit=100&campaign_id=' + campaignId);
+    const contacts = res.contacts || res;
+    const tbody = document.getElementById('campContactsBody');
+    if (contacts.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No contacts in this campaign.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = contacts.map(c => `
+      <tr>
+        <td style="font-weight:500">${escHtml(c.name)}</td>
+        <td><span class="t-mono">${escHtml(c.phone)}</span></td>
+        <td><span class="chip ${c.status === 'pending' ? 'gray' : c.status === 'callback' ? 'amber' : 'green'}">${c.status}</span></td>
+        <td><span class="t-mono" style="font-size:11px">${c.next_call_at ? new Date(c.next_call_at).toLocaleString() : '—'}</span></td>
+        <td>
+           <button class="btn ghost" onclick="removeFromCampaign(${c.id}, ${campaignId})" style="font-size:11px;padding:4px 8px;color:var(--red)">Remove</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) { console.warn(e); }
+}
+
+async function removeFromCampaign(contactId, campaignId) {
+  if (!confirm('Remove this contact from the campaign? (They will no longer be dialed)')) return;
+  try {
+    await api('/contacts/' + contactId, { method: 'PUT', body: JSON.stringify({ campaign_id: null }) });
+    showToast('Contact removed');
+    loadCampContacts(campaignId);
+    loadCampaigns(); // update table count
+  } catch(e) { showToast('Error: ' + e.message); }
+}
+
+async function loadCampSessions(campaignId) {
+  try {
+    const sessions = await api('/dialer/status?campaign_id=' + campaignId);
+    const tbody = document.getElementById('campSessionsBody');
+    if (sessions.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">No active sessions.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = sessions.map(s => {
+      const isPaused = s.status === 'paused';
+      const isStopped = s.status === 'stopped';
+      const dur = s.ended_at ? Math.floor((new Date(s.ended_at) - new Date(s.started_at))/1000) 
+                             : Math.floor((new Date() - new Date(s.started_at))/1000);
+      return `
+      <tr>
+        <td><span class="chip ${isPaused ? 'amber' : isStopped ? 'gray' : 'green'}">${s.status}</span></td>
+        <td class="t-mono">${s.calls_made || 0}</td>
+        <td class="t-mono">${s.calls_connected || 0}</td>
+        <td class="t-mono">${Math.floor(dur/60)}m ${dur%60}s</td>
+      </tr>
+      `;
+    }).join('');
+  } catch(e) { console.warn(e); }
+}
+
+async function loadCampHistory(campaignId) {
+  try {
+    const calls = await api('/calls?limit=50&type=outbound&campaign_id=' + campaignId);
+    const tbody = document.getElementById('campHistoryBody');
+    if (calls.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No call history.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = calls.map(c => {
+      const d = Math.round(c.duration || 0);
+      const min = Math.floor(d/60);
+      const sec = d%60;
+      return `
+      <tr>
+        <td style="font-weight:500">${escHtml(c.contact_name || 'Unknown')}</td>
+        <td class="t-mono">${escHtml(c.contact_phone || '—')}</td>
+        <td><span class="chip" style="font-family:var(--font-mono);font-size:10px;padding:3px 6px">${c.outcome||'—'}</span></td>
+        <td class="t-mono">${d > 0 ? (min+':'+sec.toString().padStart(2,'0')) : '—'}</td>
+        <td class="t-mono" style="font-size:11px">${new Date(c.called_at).toLocaleString()}</td>
+      </tr>
+      `;
+    }).join('');
+  } catch(e) { console.warn(e); }
+}
+
+async function saveCampaign() {
+  const name = document.getElementById('campName').value.trim();
+  if (!name) { showToast('Campaign name required'); return; }
+  const priority = document.getElementById('campPriority').value;
+  const status = document.getElementById('campStatus').value;
+  const description = document.getElementById('campDesc').value.trim();
+  const delay_between_calls = parseInt(document.getElementById('campDelay').value) || 10;
+  const calls_per_hour = parseInt(document.getElementById('campCallsPerHour').value) || 60;
+  const max_concurrent = parseInt(document.getElementById('campMaxConcurrent').value) || 1;
+  const break_after = parseInt(document.getElementById('campBreakAfter').value) || 20;
+  const break_duration = parseInt(document.getElementById('campBreakDuration').value) || 300;
+  const max_retries = parseInt(document.getElementById('campMaxRetries').value) || 3;
+  const no_answer_delay_hours = parseFloat(document.getElementById('campNoAnswerDelay').value) || 4;
+  const auto_callback = document.getElementById('campAutoCallback').checked ? 1 : 0;
+  const callback_delay_hours = parseFloat(document.getElementById('campCallbackDelay').value) || 2;
+  const max_callback_retries = parseInt(document.getElementById('campMaxCallbackRetries').value) || 2;
+  const interested_delay_hours = parseFloat(document.getElementById('campInterestedDelay').value) || 3;
+  const max_interested_retries = parseInt(document.getElementById('campMaxInterestedRetries').value) || 2;
+
+  try {
+    const retryBody = { no_answer_delay_hours, auto_callback, callback_delay_hours, max_callback_retries, interested_delay_hours, max_interested_retries };
+    if (editingCampaignId) {
+      const body = { name, priority, status, description, delay_between_calls, calls_per_hour, max_concurrent, break_after, break_duration, max_retries, ...retryBody };
+      if (document.getElementById('campCascade').checked) {
+        // Show cascade confirmation
+        showCascadeModal(editingCampaignId, priority, body);
+        return;
+      }
+      await api('/campaigns/' + editingCampaignId, { method: 'PUT', body: JSON.stringify(body) });
+      showToast('Campaign updated');
+    } else {
+      await api('/campaigns', { method: 'POST', body: JSON.stringify({ name, priority, status, description, delay_between_calls, calls_per_hour, max_concurrent, break_after, break_duration, max_retries, ...retryBody }) });
+      showToast('Campaign created');
+    }
+    hideCampaignForm();
+    loadCampaigns();
+    loadCampaignsForImport();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function deleteCampaign(id) {
+  if (!confirm('Delete this campaign? Contacts will be unassigned but not deleted.')) return;
+  try {
+    await api('/campaigns/' + id, { method: 'DELETE' });
+    showToast('Campaign deleted');
+    loadCampaigns();
+    loadCampaignsForImport();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function toggleAutoRedial(id) {
+  try {
+    const res = await api('/campaigns/' + id + '/auto-redial', { method: 'POST' });
+    showToast(`${res.campaign}: Auto-redial ${res.auto_redial_enabled ? 'ON' : 'OFF'}`);
+    loadCampaigns();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+function toggleCampaignMore(e, id) {
+  e.stopPropagation();
+  const el = document.getElementById('campMore-' + id);
+  const open = el.style.display === 'block';
+  document.querySelectorAll('.dialer-menu').forEach(m => m.style.display = 'none');
+  if (!open) el.style.display = 'block';
+}
+
+function viewCampaignCalls(id, name) {
+  document.querySelectorAll('.dialer-menu').forEach(m => m.style.display = 'none');
+  navigate('calls');
+  setTimeout(() => {
+    const searchEl = document.querySelector('#v-calls input[type="text"]');
+    if (searchEl) { searchEl.value = name; searchEl.dispatchEvent(new Event('input')); }
+  }, 200);
+}
+
+async function duplicateCampaign(id) {
+  document.querySelectorAll('.dialer-menu').forEach(m => m.style.display = 'none');
+  try {
+    const camp = await api('/campaigns/' + id);
+    const res = await api('/campaigns', {
+      method: 'POST',
+      body: JSON.stringify({ ...camp, name: camp.name + ' (copy)', status: 'draft' })
+    });
+    showToast('Campaign duplicated');
+    loadCampaigns();
+  } catch (e) { showToast('Error: ' + e.message); }
+}
+
+async function exportCampaignContacts(id, name) {
+  document.querySelectorAll('.dialer-menu').forEach(m => m.style.display = 'none');
+  try {
+    const data = await api('/contacts?campaign_id=' + id + '&limit=5000');
+    const contacts = data.contacts || data;
+    if (!contacts.length) { showToast('No contacts in this campaign'); return; }
+    const headers = ['Name','Phone','Email','Status','Score','Last Contacted'];
+    const rows = contacts.map(c => [c.name||'', c.phone||'', c.email||'', c.status||'', c.score||0, c.last_contacted||'']);
+    const csv = [headers, ...rows].map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = name.replace(/[^a-z0-9]/gi,'_') + '_contacts.csv';
+    a.click(); showToast('Exported ' + contacts.length + ' contacts');
+  } catch (e) { showToast('Error: ' + e.message); }
+}
+
+async function pauseCampaign(id, currentStatus) {
+  document.querySelectorAll('.dialer-menu').forEach(m => m.style.display = 'none');
+  const newStatus = currentStatus === 'active' ? 'paused' : 'active';
+  try {
+    await api('/campaigns/' + id, { method: 'PUT', body: JSON.stringify({ status: newStatus }) });
+    showToast('Campaign ' + newStatus);
+    loadCampaigns();
+  } catch (e) { showToast('Error: ' + e.message); }
+}
+
+/* ─── QUICK DIAL ─── */
+async function quickDial() {
+  const phone = document.getElementById('quickDialPhone').value.trim();
+  const assistantId = document.getElementById('quickDialAgent').value;
+  const btn = document.getElementById('quickDialBtn');
+  const status = document.getElementById('quickDialStatus');
+
+  if (!phone) { showToast('Enter a phone number'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="14" height="14" style="animation:spin 1s linear infinite"><path d="M12 2v4m0 12v4m-7.07-3.93l2.83-2.83m8.48-8.48l2.83-2.83M2 12h4m12 0h4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83"/></svg> Calling...';
+  status.style.display = 'block';
+  status.style.color = 'var(--amber)';
+  status.textContent = 'Connecting to ' + phone + '...';
+
+  try {
+    const res = await api('/calls/dial', { method: 'POST', body: JSON.stringify({ phone, assistant_id: assistantId }) });
+    status.style.color = 'var(--green)';
+    status.textContent = 'Call placed — ' + res.phone + ' (Vapi: ' + (res.vapi_call_id || 'pending') + ')';
+    showToast('Call placed to ' + res.phone);
+    document.getElementById('quickDialPhone').value = '';
+  } catch (e) {
+    status.style.color = 'var(--red)';
+    status.textContent = 'Failed: ' + e.message;
+    showToast('Call failed: ' + e.message);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="14" height="14"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg> Call Now';
+}
+
+/* ─── DIALER ─── */
+async function startDialer(campaignId) {
+  if (!confirm('Start dialing this campaign?')) return;
+  try {
+    const res = await api('/dialer/start', { method: 'POST', body: JSON.stringify({ campaign_id: campaignId }) });
+    showToast('Dialer started — session #' + res.session_id);
+    loadDialerStatus();
+    loadDialerHistory();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+function toggleDialerMenu(e, campaignId) {
+  e.stopPropagation();
+  const menu = document.getElementById('dialerMenu-' + campaignId);
+  const wasVisible = menu.style.display !== 'none';
+  document.querySelectorAll('.dialer-menu').forEach(m => { m.style.display = 'none'; m.style.position = 'absolute'; });
+  if (!wasVisible) {
+    const rect = e.target.getBoundingClientRect();
+    menu.style.display = 'block';
+    menu.style.position = 'fixed';
+    menu.style.top = (rect.bottom + 4) + 'px';
+    menu.style.left = (rect.right - 200) + 'px';
+    loadDialerStatusCounts(campaignId);
+  }
+}
+
+async function loadDialerStatusCounts(campaignId) {
+  try {
+    const counts = await api('/campaigns/' + campaignId + '/status-counts');
+    const statuses = ['pending', 'callback', 'interested', 'no-answer'];
+    statuses.forEach(s => {
+      const el = document.getElementById('count-' + s + '-' + campaignId);
+      if (el) el.textContent = counts[s] || 0;
+    });
+    updateDialerCount(campaignId);
+  } catch (e) {}
+}
+
+function toggleAllStatuses(el, campaignId) {
+  const menu = document.getElementById('dialerMenu-' + campaignId);
+  const checkboxes = menu.querySelectorAll('.dialer-status-check');
+  const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+  checkboxes.forEach(cb => { cb.checked = !allChecked; });
+  el.textContent = allChecked ? 'select all' : 'deselect all';
+  updateDialerCount(campaignId);
+}
+
+function toggleAllDialStatuses(el, campaignId) {
+  const menu = document.getElementById('dialerMenu-' + campaignId);
+  const checkboxes = menu.querySelectorAll('.dialer-status-check');
+  checkboxes.forEach(cb => { cb.checked = el.checked; });
+  updateDialerCount(campaignId);
+}
+
+function updateDialerCount(campaignId) {
+  const menu = document.getElementById('dialerMenu-' + campaignId);
+  const checkboxes = menu.querySelectorAll('.dialer-status-check');
+  const checked = menu.querySelectorAll('.dialer-status-check:checked');
+  const countEl = document.getElementById('dialerSelectedCount-' + campaignId);
+  if (countEl) countEl.textContent = checked.length;
+  // Sync "All" checkbox
+  const allCheck = menu.querySelector('.dialer-all-check');
+  if (allCheck) allCheck.checked = Array.from(checkboxes).every(cb => cb.checked);
+  // Sync "select all" text if present
+  const selectAllEl = menu.querySelector('[onclick*="toggleAllStatuses"]');
+  const total = checkboxes.length;
+  if (selectAllEl) selectAllEl.textContent = checked.length === total ? 'deselect all' : 'select all';
+}
+
+function startDialerWithStatuses(campaignId) {
+  const menu = document.getElementById('dialerMenu-' + campaignId);
+  const checked = menu.querySelectorAll('.dialer-status-check:checked');
+  const statuses = Array.from(checked).map(cb => cb.value);
+  if (statuses.length === 0) { showToast('Select at least one status'); return; }
+  menu.style.display = 'none';
+  startDialerWith(campaignId, statuses);
+}
+
+async function startDialerWith(campaignId, statuses) {
+  try {
+    const res = await api('/dialer/start', { method: 'POST', body: JSON.stringify({ campaign_id: campaignId, statuses }) });
+    showToast('Dialer started — session #' + res.session_id + ' (' + statuses.join(', ') + ')');
+    loadDialerStatus();
+    loadDialerHistory();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function pauseDialer(sessionId) {
+  try {
+    await api('/dialer/pause', { method: 'POST', body: JSON.stringify({ session_id: sessionId }) });
+    showToast('Dialer paused');
+    loadDialerStatus();
+    loadDialerHistory();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function resumeDialer(sessionId) {
+  try {
+    await api('/dialer/resume', { method: 'POST', body: JSON.stringify({ session_id: sessionId }) });
+    showToast('Dialer resumed');
+    loadDialerStatus();
+    loadDialerHistory();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function stopDialer(sessionId) {
+  if (!confirm('Stop this dialer session?')) return;
+  try {
+    await api('/dialer/stop', { method: 'POST', body: JSON.stringify({ session_id: sessionId }) });
+    showToast('Dialer stopped');
+    loadDialerStatus();
+    loadDialerHistory();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function loadDialerStatus() {
+  document.body.style.cursor = 'wait';
+  try {
+    const sessions = await api('/dialer/status');
+    const tbody = document.getElementById('dialerBody');
+    if (!tbody) return;
+    if (sessions.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No active sessions</td></tr>';
+      return;
+    }
+    tbody.innerHTML = sessions.map(s => `
+      <tr>
+        <td style="font-weight:500">${escHtml(s.campaign_name || '#' + s.campaign_id)}</td>
+        <td><span class="chip ${s.status === 'running' ? 'green' : s.status === 'paused' ? 'amber' : 'gray'}">${s.status}</span></td>
+        <td class="t-mono">${s.calls_made || 0}</td>
+        <td class="t-mono">${s.calls_connected || 0}</td>
+        <td style="display:flex;gap:6px">
+          ${s.status === 'running' ? `<button class="btn ghost" onclick="pauseDialer(${s.id})" style="font-size:11px;padding:4px 8px">Pause</button>` : ''}
+          ${s.status === 'paused' ? `<button class="btn ghost" onclick="resumeDialer(${s.id})" style="font-size:11px;padding:4px 8px;color:var(--green)">Resume</button>` : ''}
+          ${['running','paused'].includes(s.status) ? `<button class="btn ghost" onclick="stopDialer(${s.id})" style="font-size:11px;padding:4px 8px;color:var(--red)">Stop</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) { console.warn('Load failed:', e); }
+  document.body.style.cursor = '';
+}
+
+async function loadDialerHistory() {
+  document.body.style.cursor = 'wait';
+  try {
+    const calls = await api('/calls?type=outbound&limit=50');
+    const tbody = document.getElementById('dialerHistoryBody');
+    if (!tbody) return;
+    if (calls.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">No outbound calls yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = calls.map(c => {
+      const dur = c.duration ? `${Math.floor(c.duration / 60)}m ${c.duration % 60}s` : '—';
+      const when = c.called_at ? new Date(c.called_at).toLocaleString() : '—';
+      const outcome = c.outcome || '—';
+      const outcomeColor = outcome === 'completed' ? 'green' : outcome === 'no-answer' ? 'amber' : outcome === 'busy' ? 'amber' : 'gray';
+      return `
+        <tr>
+          <td style="font-weight:500">${escHtml(c.contact_name || '—')}</td>
+          <td class="t-mono">${escHtml(c.contact_phone || '—')}</td>
+          <td><span class="chip" style="background:var(--bg-2);border:1px solid var(--border);color:var(--t-2)">${escHtml(c.campaign_name || 'None')}</span></td>
+          <td>${escHtml(c.agent || '—')}</td>
+          <td><span class="chip ${outcomeColor}">${escHtml(outcome)}</span></td>
+          <td class="t-mono">${dur}</td>
+          <td style="font-size:12px;color:var(--t-2)">${when}</td>
+        </tr>`;
+    }).join('');
+  } catch (e) { console.warn('Load failed:', e); }
+  document.body.style.cursor = '';
+}
+
+/* ─── CASCADE MODAL ─── */
+let cascadeCampaignId = null;
+let cascadePriority = null;
+let cascadeBody = null;
+
+function showCascadeModal(campaignId, priority, body) {
+  cascadeCampaignId = campaignId;
+  cascadePriority = priority;
+  cascadeBody = body;
+  document.getElementById('cascadeMsg').textContent = `This will update ALL contacts in this campaign to "${priority}" priority. Proceed?`;
+  document.getElementById('cascadeModal').style.display = 'flex';
+}
+
+function closeCascadeModal() {
+  document.getElementById('cascadeModal').style.display = 'none';
+  cascadeCampaignId = null;
+}
+
+async function confirmCascade() {
+  if (!cascadeCampaignId) return;
+  try {
+    cascadeBody.cascade_priority = true;
+    const res = await api('/campaigns/' + cascadeCampaignId, { method: 'PUT', body: JSON.stringify(cascadeBody) });
+    showToast(`Campaign updated. ${res.contacts_updated || 0} contacts priority changed.`);
+    closeCascadeModal();
+    hideCampaignForm();
+    loadCampaigns();
+    loadCampaignsForImport();
+    loadQueue();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+    closeCascadeModal();
+  }
+}
+
+/* ═══════════════════════════════════════════
+   QUEUE — CLICKABLE PRIORITY & MULTI-SELECT
+   ═══════════════════════════════════════════ */
+const PRIORITY_ORDER = ['high', 'med', 'low'];
+
+async function cyclePriority(contactId, currentPriority) {
+  const idx = PRIORITY_ORDER.indexOf(currentPriority);
+  const next = PRIORITY_ORDER[(idx + 1) % PRIORITY_ORDER.length];
+  try {
+    await api('/leads/' + contactId, { method: 'PUT', body: JSON.stringify({ priority: next }) });
+    showToast('Priority: ' + next);
+    loadQueue();
+  } catch (e) {
+    showToast('Failed to update priority');
+  }
+}
+
+function toggleSelectAll(cb) {
+  document.querySelectorAll('#queueBody .queue-check').forEach(c => { c.checked = cb.checked; });
+  updateBulkPriorityWrap();
+}
+
+function updateBulkPriorityWrap() {
+  const checked = document.querySelectorAll('#queueBody .queue-check:checked');
+  const wrap = document.getElementById('bulkPriorityWrap');
+  const countEl = document.getElementById('selectedCount');
+  if (checked.length > 0) {
+    wrap.style.display = 'flex';
+    countEl.textContent = checked.length + ' selected';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+async function bulkSetPriority() {
+  const sel = document.getElementById('bulkPrioritySel');
+  const priority = sel.value;
+  if (!priority) return;
+  const checked = document.querySelectorAll('#queueBody .queue-check:checked');
+  const ids = Array.from(checked).map(c => parseInt(c.dataset.id));
+  if (ids.length === 0) return;
+  try {
+    await api('/leads/bulk-priority', { method: 'PUT', body: JSON.stringify({ contact_ids: ids, priority }) });
+    showToast(`${ids.length} contacts set to ${priority}`);
+    sel.value = '';
+    document.getElementById('selectAllQueue').checked = false;
+    loadQueue();
+  } catch (e) {
+    showToast('Failed: ' + e.message);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   ANALYTICS
+   ═══════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+   ═══════════════════════════════════════════ */
+function formatDur(seconds) {
+  if (!seconds && seconds !== 0) return '—';
+  if (seconds < 0) return '-';
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function formatTime(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr.replace(/ /g, 'T'));
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function updateTime() {
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const date = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  document.getElementById('tb-sub').textContent = `Live · ${date} · ${time}`;
+}
+
+document.getElementById('notifBtn').addEventListener('click', () => { showToast('No notifications'); });
+
+updateTime();
+setInterval(updateTime, 30000);
+
+setInterval(() => {
+  if (document.querySelector('[data-view="dashboard"]')?.classList.contains('active')) {
+    loadDashboard();
+  }
+}, 60000);
+
+document.getElementById('globalSearch')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const q = e.target.value.trim();
+    if (q) { navigate('contacts'); loadContacts(null, q, false); }
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+    e.preventDefault();
+    document.getElementById('globalSearch')?.focus();
+  }
+});
+
+/* ═══════════════════════════════════════════
+   CALL OUTCOME LOGGING
+   ═══════════════════════════════════════════ */
+let outcomeContact = null;
+let selectedOutcome = null;
+
+function showOutcomeModal(contact) {
+  outcomeContact = contact;
+  selectedOutcome = null;
+  document.getElementById('outcomeContactInfo').textContent = `${contact.name} — ${contact.phone}`;
+  document.getElementById('outcomeNotes').value = '';
+  document.getElementById('callbackFields').style.display = 'none';
+  document.getElementById('callbackDate').value = '';
+  document.getElementById('callbackTime').value = '';
+  // Highlight nothing initially
+  document.querySelectorAll('#outcomeModal .btn').forEach(b => b.style.background = '');
+  document.getElementById('outcomeModal').style.display = 'flex';
+}
+
+function closeOutcomeModal() {
+  document.getElementById('outcomeModal').style.display = 'none';
+  outcomeContact = null;
+}
+
+function logOutcome(outcome) {
+  selectedOutcome = outcome;
+  document.getElementById('callbackFields').style.display = outcome === 'callback' ? 'block' : 'none';
+  document.querySelectorAll('#outcomeModal .btn').forEach(b => b.style.outline = '');
+  const btns = document.querySelectorAll('#outcomeModal .btn');
+  btns.forEach(b => {
+    if (b.textContent.toLowerCase().includes(outcome) || b.getAttribute('onclick')?.includes(`'${outcome}'`)) {
+      b.style.outline = '2px solid var(--amber)';
+    }
+  });
+}
+
+async function submitOutcome() {
+  if (!outcomeContact || !selectedOutcome) { showToast('Select an outcome first'); return; }
+  try {
+    const body = {
+      contact_id: outcomeContact.id,
+      agent: 'manual',
+      type: 'outbound',
+      direction: 'out',
+      outcome: selectedOutcome,
+      duration: 0,
+      notes: document.getElementById('outcomeNotes').value.trim() || null
+    };
+
+    // If callback, schedule it
+    if (selectedOutcome === 'callback') {
+      const date = document.getElementById('callbackDate').value;
+      const time = document.getElementById('callbackTime').value;
+      if (!date || !time) { showToast('Select a callback date and time'); return; }
+      if (!/^\d{2}:\d{2}$/.test(time)) { showToast('Enter a valid time (HH:MM)'); return; }
+      const callbackDt = new Date(`${date}T${time}`);
+      if (isNaN(callbackDt.getTime())) { showToast('Invalid callback date/time'); return; }
+      if (callbackDt <= new Date()) { showToast('Callback must be in the future'); return; }
+      const nextCall = `${date} ${time}:00`;
+      await api('/leads/' + outcomeContact.id, { method: 'PUT', body: JSON.stringify({ status: 'callback', next_call_at: nextCall }) });
+    } else if (selectedOutcome === 'converted') {
+      await api('/leads/' + outcomeContact.id, { method: 'PUT', body: JSON.stringify({ status: 'converted' }) });
+    } else if (selectedOutcome === 'dnc') {
+      await api('/leads/' + outcomeContact.id, { method: 'PUT', body: JSON.stringify({ status: 'dnc', dnc: 1 }) });
+    } else if (selectedOutcome === 'no-answer') {
+      await api('/leads/' + outcomeContact.id, { method: 'PUT', body: JSON.stringify({ status: 'no-answer' }) });
+    } else if (selectedOutcome === 'interested') {
+      await api('/leads/' + outcomeContact.id, { method: 'PUT', body: JSON.stringify({ status: 'pending' }) });
+    }
+
+    await api('/calls', { method: 'POST', body: JSON.stringify(body) });
+    showToast(`Call logged: ${selectedOutcome}`);
+    closeOutcomeModal();
+    loadQueue();
+    loadCalls();
+    loadDashboard();
+  } catch (e) {
+    showToast('Failed: ' + e.message);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   CONTACT DETAIL
+   ═══════════════════════════════════════════ */
+let detailContactId = null;
+
+async function showContactDetail(contactId) {
+  try {
+    detailContactId = contactId;
+    const data = await api('/contacts/' + contactId);
+    document.getElementById('cdName').textContent = data.name || 'Unknown';
+    document.getElementById('cdPhone').textContent = data.phone || '';
+    document.getElementById('cdMeta').innerHTML = `
+      <div class="config-item"><div class="config-l">Email</div><div class="config-v">${escHtml(data.email || '—')}</div></div>
+      <div class="config-item"><div class="config-l">Company</div><div class="config-v">${escHtml(data.company || '—')}</div></div>
+      <div class="config-item"><div class="config-l">Score</div><div class="config-v mono">${data.score || 0}</div></div>
+      <div class="config-item"><div class="config-l">Priority</div><div class="config-v"><span class="priority ${data.priority}"><span class="priority-bar"></span>${(data.priority || 'med').toUpperCase()}</span></div></div>
+      <div class="config-item"><div class="config-l">Status</div><div class="config-v"><span class="disp ${data.status}">${data.status}</span></div></div>
+      <div class="config-item"><div class="config-l">State</div><div class="config-v">${escHtml(data.state || '—')}</div></div>
+      ${data.portal_signup ? `<div class="config-item"><div class="config-l">Portal Signup</div><div class="config-v"><span class="chip" style="background:rgba(251,191,36,.15);color:#f59e0b">Yes</span></div></div>` : ''}
+      ${data.payment_status ? `<div class="config-item"><div class="config-l">Payment</div><div class="config-v"><span class="chip ${data.payment_status === 'paid' ? 'green' : 'red'}">${data.payment_status}</span></div></div>` : ''}
+      ${data.portal_signup && !data.payment_status ? `<div class="config-item"><div class="config-l">Payment</div><div class="config-v"><span class="chip" style="background:rgba(239,68,68,.15);color:#ef4444">awaiting payment</span></div></div>` : ''}
+      ${data.conversions && data.conversions.length ? `<div class="config-item"><div class="config-l">Conversions (${data.conversions.length})</div><div class="config-v">${data.conversions.map(cv => `<span class="chip green" style="font-size:11px;margin:2px 2px 0 0" title="${escHtml(cv.created_at || '')}">${escHtml(cv.portal_identity)}</span>`).join('')}</div></div>` : ''}
+    `;
+    const calls = data.calls || [];
+    const histDiv = document.getElementById('cdCallHistory');
+    if (calls.length > 0) {
+      histDiv.innerHTML = '<div class="t-wrap"><table class="t"><thead><tr><th>Time</th><th>Agent</th><th>Outcome</th><th>Duration</th><th>Notes</th><th></th></tr></thead><tbody>' +
+        calls.map(c => `<tr>
+          <td class="t-mono" style="color:var(--t-3)">${formatTime(c.called_at)}</td>
+          <td>${escHtml(c.agent || '—')}</td>
+          <td><span class="disp ${c.outcome}">${c.outcome || 'pending'}</span></td>
+          <td class="t-mono">${formatDur(c.duration)}</td>
+          <td style="font-size:12px;color:var(--t-2)">${escHtml(c.notes || '—')}</td>
+          <td>${c.transcript_url ? '<span style="color:var(--amber);cursor:pointer;font-size:12px" onclick="event.stopPropagation();showTranscriptModal('+c.id+')" title="View transcript">📝 Transcript</span>' : ''}</td>
+        </tr>`).join('') +
+        '</tbody></table></div>';
+    } else {
+      histDiv.innerHTML = '<div class="empty">No calls recorded yet</div>';
+    }
+    document.getElementById('contactDetailModal').style.display = 'flex';
+  } catch (e) {
+    showToast('Failed to load contact');
+  }
+}
+
+function closeContactDetail() {
+  document.getElementById('contactDetailModal').style.display = 'none';
+  detailContactId = null;
+}
+
+async function checkPaymentFromDetail() {
+  if (!detailContactId) return;
+  try {
+    showToast('Checking payment status...');
+    const result = await api('/payments/check/' + detailContactId);
+    if (result.found) {
+      showToast('PAID! Contact marked as converted.');
+      showContactDetail(detailContactId);
+    } else {
+      showToast('Not paid: ' + (result.reason || 'No payment found'));
+    }
+  } catch (e) {
+    showToast('Payment check failed');
+  }
+}
+
+function editContactFromDetail() {
+  if (!detailContactId) return;
+  closeContactDetail();
+  openContactForm(detailContactId);
+}
+
+async function deleteContactFromDetail() {
+  if (!detailContactId) return;
+  if (!confirm('Delete this contact and all their call history?')) return;
+  try {
+    await api('/contacts/' + detailContactId, { method: 'DELETE' });
+    showToast('Contact deleted');
+    closeContactDetail();
+    loadQueue();
+    loadContacts();
+    loadCalls();
+  } catch (e) {
+    showToast('Delete failed: ' + e.message);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   CONTACT CREATE / EDIT
+   ═══════════════════════════════════════════ */
+let editingContactId = null;
+
+async function openContactForm(contactId) {
+  editingContactId = contactId || null;
+  document.getElementById('cfTitle').textContent = contactId ? 'Edit Contact' : 'New Contact';
+
+  // Load campaigns for dropdown
+  try {
+    const camps = await api('/campaigns');
+    document.getElementById('cfCampaign').innerHTML = '<option value="">No campaign</option>' + camps.map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('');
+  } catch (e) { console.warn('Load failed:', e); }
+
+  if (contactId) {
+    const data = await api('/contacts/' + contactId);
+    document.getElementById('cfName').value = data.name || '';
+    document.getElementById('cfPhone').value = data.phone || '';
+    document.getElementById('cfEmail').value = data.email || '';
+    document.getElementById('cfCompany').value = data.company || '';
+    document.getElementById('cfPlan').value = data.plan || '';
+    document.getElementById('cfState').value = data.state || '';
+    document.getElementById('cfScore').value = data.score || 0;
+    document.getElementById('cfPriority').value = data.priority || 'med';
+    document.getElementById('cfCampaign').value = data.campaign_id || '';
+  } else {
+    ['cfName','cfPhone','cfEmail','cfCompany','cfPlan','cfState'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('cfScore').value = 0;
+    document.getElementById('cfPriority').value = 'med';
+    document.getElementById('cfCampaign').value = '';
+  }
+  document.getElementById('contactFormModal').style.display = 'flex';
+}
+
+function closeContactForm() {
+  document.getElementById('contactFormModal').style.display = 'none';
+  editingContactId = null;
+}
+
+async function saveContact() {
+  const name = document.getElementById('cfName').value.trim();
+  const phone = document.getElementById('cfPhone').value.trim();
+  if (!name || !phone) { showToast('Name and phone required'); return; }
+  const body = {
+    name, phone,
+    email: document.getElementById('cfEmail').value.trim() || null,
+    company: document.getElementById('cfCompany').value.trim() || null,
+    plan: document.getElementById('cfPlan').value.trim() || null,
+    state: document.getElementById('cfState').value.trim() || null,
+    score: parseInt(document.getElementById('cfScore').value) || 0,
+    priority: document.getElementById('cfPriority').value,
+    campaign_id: document.getElementById('cfCampaign').value || null
+  };
+  try {
+    if (editingContactId) {
+      await api('/contacts/' + editingContactId, { method: 'PUT', body: JSON.stringify(body) });
+      showToast('Contact updated');
+    } else {
+      await api('/contacts', { method: 'POST', body: JSON.stringify(body) });
+      showToast('Contact created');
+    }
+    closeContactForm();
+    loadQueue();
+    loadContacts();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   SEGMENTS
+   ═══════════════════════════════════════════ */
+let editingSegmentId = null;
+
+async function loadSegments() {
+  document.body.style.cursor = 'wait';
+  try {
+    const segs = await api('/segments');
+    const tbody = document.getElementById('segmentsBody');
+    if (!tbody) return;
+    if (segs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">No segments yet. Create one to filter contacts.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = segs.map(s => {
+      const filters = typeof s.filters === 'string' ? JSON.parse(s.filters) : s.filters;
+      const desc = Object.entries(filters).map(([k,v]) => `${k}=${Array.isArray(v)?v.join(','):v}`).join(', ');
+      return `<tr>
+        <td style="font-weight:500">${escHtml(s.name)}</td>
+        <td class="t-mono" style="font-size:11px;color:var(--t-3);max-width:250px;overflow:hidden;text-overflow:ellipsis">${escHtml(desc)}</td>
+        <td class="t-mono" style="color:var(--t-3)">${formatTime(s.created_at)}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn ghost" onclick="runSegment(${s.id})" style="font-size:11px;padding:4px 8px">Run</button>
+          <button class="btn ghost" onclick="deleteSegment(${s.id})" style="font-size:11px;padding:4px 8px;color:var(--red)">Delete</button>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch (e) { console.warn('Load failed:', e); }
+  document.body.style.cursor = '';
+}
+
+function showSegmentForm(seg) {
+  editingSegmentId = seg ? seg.id : null;
+  document.getElementById('segmentFormWrap').style.display = 'block';
+  document.getElementById('segmentFormTitle').textContent = seg ? 'Edit Segment' : 'New Segment';
+  document.getElementById('segName').value = seg ? seg.name : '';
+  document.getElementById('segmentResults').style.display = 'none';
+
+  // Load campaigns for dropdown
+  try {
+    api('/campaigns').then(camps => {
+      document.getElementById('segCampaign').innerHTML = '<option value="">Any</option>' + camps.map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('');
+    });
+  } catch (e) { console.warn('Load failed:', e); }
+}
+
+function hideSegmentForm() {
+  document.getElementById('segmentFormWrap').style.display = 'none';
+  editingSegmentId = null;
+}
+
+function getSegmentFilters() {
+  const filters = {};
+  const status = document.getElementById('segStatus').value;
+  const priority = document.getElementById('segPriority').value;
+  const scoreMin = document.getElementById('segScoreMin').value;
+  const campaign = document.getElementById('segCampaign').value;
+  const called = document.getElementById('segCalled').value;
+  if (status) filters.status = status;
+  if (priority) filters.priority = priority;
+  if (scoreMin) filters.score_min = parseInt(scoreMin);
+  if (campaign) filters.campaign_id = parseInt(campaign);
+  if (called) filters.has_been_called = called === 'true';
+  return filters;
+}
+
+async function saveSegment() {
+  const name = document.getElementById('segName').value.trim();
+  if (!name) { showToast('Segment name required'); return; }
+  const filters = getSegmentFilters();
+  try {
+    if (editingSegmentId) {
+      await api('/segments/' + editingSegmentId, { method: 'PUT', body: JSON.stringify({ name, filters }) });
+      showToast('Segment updated');
+    } else {
+      await api('/segments', { method: 'POST', body: JSON.stringify({ name, filters }) });
+      showToast('Segment created');
+    }
+    hideSegmentForm();
+    loadSegments();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function previewSegment() {
+  const filters = getSegmentFilters();
+  if (Object.keys(filters).length === 0) { showToast('Set at least one filter'); return; }
+  try {
+    const data = await api('/segments/filter', { method: 'POST', body: JSON.stringify(filters) });
+    const results = data.data || [];
+    document.getElementById('segResultCount').textContent = `— ${data.total || 0} matches`;
+    const tbody = document.getElementById('segResultsBody');
+    if (results.length > 0) {
+      tbody.innerHTML = results.map(c => `<tr>
+        <td style="font-weight:500">${escHtml(c.name)}</td>
+        <td class="t-mono">${c.phone}</td>
+        <td class="t-mono">${c.score || 0}</td>
+        <td><span class="priority ${c.priority}"><span class="priority-bar"></span>${(c.priority||'med').toUpperCase()}</span></td>
+        <td><span class="disp ${c.status}">${c.status}</span></td>
+      </tr>`).join('');
+    } else {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No matches</td></tr>';
+    }
+    document.getElementById('segmentResults').style.display = 'block';
+  } catch (e) {
+    showToast('Preview failed: ' + e.message);
+  }
+}
+
+async function runSegment(id) {
+  try {
+    currentSegmentId = id;
+    loadCampaignDropdown();
+    const data = await api('/segments/' + id + '/run', { method: 'POST' });
+    const results = data.data || [];
+    document.getElementById('segResultCount').textContent = `— ${data.total || 0} matches`;
+    const tbody = document.getElementById('segResultsBody');
+    if (results.length > 0) {
+      tbody.innerHTML = results.map(c => `<tr>
+        <td style="font-weight:500">${escHtml(c.name)}</td>
+        <td class="t-mono">${c.phone}</td>
+        <td class="t-mono">${c.score || 0}</td>
+        <td><span class="priority ${c.priority}"><span class="priority-bar"></span>${(c.priority||'med').toUpperCase()}</span></td>
+        <td><span class="disp ${c.status}">${c.status}</span></td>
+      </tr>`).join('');
+    } else {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No matches</td></tr>';
+    }
+    document.getElementById('segmentResults').style.display = 'block';
+  } catch (e) {
+    showToast('Run failed: ' + e.message);
+  }
+}
+
+async function deleteSegment(id) {
+  if (!confirm('Delete this segment?')) return;
+  try {
+    await api('/segments/' + id, { method: 'DELETE' });
+    showToast('Segment deleted');
+    loadSegments();
+  } catch (e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+let currentSegmentId = null;
+
+async function loadCampaignDropdown() {
+  try {
+    const campaigns = await api('/campaigns');
+    const sel = document.getElementById('segCampaignSelect');
+    sel.innerHTML = '<option value="">Select campaign...</option>' +
+      campaigns.map(c => `<option value="${c.id}">${escHtml(c.name)} (${c.contact_count || 0} contacts)</option>`).join('');
+  } catch (e) { console.warn('Load failed:', e); }
+}
+
+async function assignSegmentToCampaign() {
+  const campaignId = document.getElementById('segCampaignSelect').value;
+  if (!campaignId) return showToast('Select a campaign first');
+  if (!currentSegmentId) return showToast('No segment loaded');
+  if (!confirm('Add all matching contacts to this campaign?')) return;
+  try {
+    const result = await api('/segments/' + currentSegmentId + '/assign', {
+      method: 'POST',
+      body: JSON.stringify({ campaign_id: parseInt(campaignId) })
+    });
+    showToast(`Done — campaign now has ${result.total_in_campaign} contacts`);
+    loadCampaigns();
+  } catch (e) {
+    showToast('Failed: ' + e.message);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   PIPELINE CLICKS
+   ═══════════════════════════════════════════ */
+document.querySelectorAll('#pipelineContainer .stage').forEach(stage => {
+  stage.addEventListener('click', () => {
+    const label = stage.querySelector('.stage-l').textContent.toLowerCase().replace(/\s+/g, '-');
+    const statusMap = { 'pending': 'pending', 'in-progress': 'in-progress', 'callback': 'callback', 'converted': 'converted', 'dnc': 'dnc' };
+    const filter = statusMap[label];
+    if (filter) {
+      document.querySelectorAll('#pipelineContainer .stage').forEach(s => s.classList.remove('active'));
+      stage.classList.add('active');
+      loadFilteredQueue(filter);
+    }
+  });
+  stage.style.cursor = 'pointer';
+});
+
+async function loadFilteredQueue(status) {
+  try {
+    const leads = await api('/leads?status=' + status + '&limit=200');
+    pendingContactCount = leads.length || 0;
+    renderQueueRows(leads);
+  } catch (e) { console.warn('Load failed:', e); }
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD — REAL AGENT STATS
+   ═══════════════════════════════════════════ */
+async function loadDashboard() {
+  document.body.style.cursor = 'wait';
+  try {
+    const data = await api('/dashboard');
+    document.getElementById('kpi-calls').textContent = data.calls_today || 0;
+    document.getElementById('kpi-interested').textContent = data.interested || 0;
+    document.getElementById('kpi-notinterested').textContent = data.not_interested || 0;
+    document.getElementById('kpi-converted').textContent = data.converted || 0;
+    document.getElementById('kpi-callbacks').textContent = data.callbacks || 0;
+    document.getElementById('kpi-dnc').textContent = data.dnc || 0;
+
+    // Agents online — count from agent_stats (agents who have made at least 1 call ever)
+    const agentCount = data.agent_count || 0;
+    const onlineEl = document.getElementById('agentsOnline');
+    if (onlineEl) onlineEl.textContent = `${agentCount} / ${agentCount}`;
+
+    // Agent stats — match by partial name (Alex card matches "Alex - Inbound Receptionist" stat)
+    const stats = data.agent_stats || [];
+    const agentMap = {};
+    stats.forEach(s => { agentMap[s.agent] = s; });
+    document.querySelectorAll('.agent-card').forEach(card => {
+      const name = card.querySelector('.agent-name')?.textContent?.toLowerCase() || '';
+      // Find matching stat by partial name match
+      const s = stats.find(st => (st.agent || '').toLowerCase().includes(name)) || null;
+      const statEl = card.querySelector('.agent-stat-v');
+      if (statEl && s) {
+        const connected = s.connected || 0;
+        const noAnswer = s.no_answer || 0;
+        statEl.innerHTML = `
+          <div style="font-size:13px;font-weight:600">${s.today_calls || 0} calls today</div>
+          <div style="font-size:11px;color:var(--t-3);margin-top:4px">
+            ${s.total_calls || 0} total · ${connected} connected · ${noAnswer} no-answer
+          </div>`;
+      } else if (statEl) {
+        statEl.textContent = 'No calls yet';
+      }
+    });
+
+    // Live feed — use dedicated live_calls endpoint (in-progress/dialing)
+    const liveFeed = document.getElementById('live-feed');
+    const live = data.live_calls || [];
+    if (live.length > 0) {
+      liveFeed.innerHTML = live.map(c => `<div class="live-row"><div class="live-indicator"></div><div class="live-info"><div class="live-name">${escHtml(c.contact_name || c.contact_phone || 'Unknown')}</div><div class="live-meta">${c.agent} · ${c.outcome || 'dialing'}</div></div><div class="live-dur">${formatTime(c.called_at)}</div></div>`).join('');
+    } else {
+      liveFeed.innerHTML = '<div class="empty">No active calls</div>';
+    }
+
+    // Recent calls
+    const tbody = document.getElementById('recent-calls');
+    if (data.recent_calls && data.recent_calls.length > 0) {
+      tbody.innerHTML = data.recent_calls.map(c => `
+        <tr>
+          <td><div style="font-weight:500">${escHtml(c.contact_name || 'Unknown')}</div><div class="mono" style="font-size:10.5px;color:var(--t-3)">${c.contact_phone || ''}</div></td>
+          <td><span class="t-mono">${escHtml(c.agent || '')}</span></td>
+          <td><span class="chip ${c.type === 'inbound' ? 'green' : 'blue'}">${c.type}</span></td>
+          <td><span class="disp ${c.outcome}">${c.outcome}</span></td>
+          <td class="t-mono">${formatDur(c.duration)}</td>
+          <td class="t-mono" style="color:var(--t-3)">${formatTime(c.called_at)}</td>
+        </tr>
+      `).join('');
+    } else {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">No calls yet</td></tr>';
+    }
+  } catch (e) {
+    document.getElementById('kpi-calls').textContent = '-';
+    document.getElementById('kpi-interested').textContent = '-';
+    document.getElementById('kpi-notinterested').textContent = '-';
+    document.getElementById('kpi-converted').textContent = '-';
+    document.getElementById('kpi-callbacks').textContent = '-';
+    document.getElementById('kpi-dnc').textContent = '-';
+  }
+  document.body.style.cursor = '';
+}
+
+/* ═══════════════════════════════════════════
+   ANALYTICS — FULL RENDER
+   ═══════════════════════════════════════════ */
+async function loadAnalytics() {
+  document.body.style.cursor = 'wait';
+  try {
+    const data = await api('/analytics?period=30days');
+    document.getElementById('a-conversion').textContent = (data.conversion_rate || 0) + '%';
+    const total = (data.funnel?.dialed || 0);
+    document.getElementById('a-total').textContent = total;
+    document.getElementById('a-interested').textContent = data.funnel?.interested || 0;
+    document.getElementById('a-callbacks').textContent = data.funnel?.callbacks || 0;
+    document.getElementById('a-notinterested').textContent = data.funnel?.not_interested || 0;
+    document.getElementById('a-dnc').textContent = data.funnel?.dnc || 0;
+
+    // Funnel
+    const funnel = data.funnel || {};
+    const funnelEl = document.getElementById('analyticsFunnel');
+    if (funnelEl) {
+      const maxVal = Math.max(funnel.dialed || 1, 1);
+      const stages = [
+        { label: 'Dialed', val: funnel.dialed, color: 'var(--amber)' },
+        { label: 'Converted', val: funnel.converted, color: 'var(--green)' },
+        { label: 'Interested', val: funnel.interested, color: 'var(--blue)' },
+        { label: 'Callbacks', val: funnel.callbacks, color: 'var(--violet)' },
+        { label: 'Not Interested', val: funnel.not_interested, color: 'var(--t-3)' },
+        { label: 'No Answer', val: funnel.no_answer, color: 'var(--t-3)' },
+        { label: 'DNC', val: funnel.dnc, color: 'var(--red)' }
+      ];
+      funnelEl.innerHTML = stages.map(s => `<div class="bar-row"><div class="bar-label">${s.label}</div><div class="bar-track"><div class="bar-fill" style="width:${maxVal > 0 ? (s.val/maxVal*100) : 0}%;background:${s.color}"></div></div><div class="bar-val">${s.val || 0}</div></div>`).join('');
+    }
+
+    // Agent performance
+    const agentTbody = document.getElementById('analyticsAgents');
+    if (agentTbody) {
+      const perf = data.performance || [];
+      if (perf.length > 0) {
+        agentTbody.innerHTML = perf.map(p => `<tr><td style="font-weight:500">${escHtml(p.agent)}</td><td class="t-mono">${p.calls}</td><td class="t-mono">${formatDur(Math.round(p.avg_dur || 0))}</td><td class="t-mono">${p.conversions || 0}</td><td class="t-mono">${p.conversion_pct || 0}%</td></tr>`).join('');
+      } else {
+        agentTbody.innerHTML = '<tr><td colspan="5" class="empty">No agent data</td></tr>';
+      }
+    }
+
+    // Dispositions
+    const dispEl = document.getElementById('analyticsDispositions');
+    if (dispEl) {
+      const disps = data.dispositions || [];
+      if (disps.length > 0) {
+        const maxD = Math.max(...disps.map(d => d.count), 1);
+        dispEl.innerHTML = disps.map(d => `<div class="bar-row"><div class="bar-label">${d.outcome || 'unknown'}</div><div class="bar-track"><div class="bar-fill" style="width:${(d.count/maxD*100)}%;background:var(--amber)"></div></div><div class="bar-val">${d.count}</div></div>`).join('');
+      } else {
+        dispEl.innerHTML = '<div class="empty">No disposition data</div>';
+      }
+    }
+  } catch (e) { console.warn('Load failed:', e); }
+  document.body.style.cursor = '';
+}
+
+/* ═══════════════════════════════════════════
+   QUEUE RENDERING (shared)
+   ═══════════════════════════════════════════ */
+function renderQueueRows(leads) {
+  const tbody = document.getElementById('queueBody');
+  if (leads.length > 0) {
+    tbody.innerHTML = leads.map((l, i) => `
+      <tr draggable="true" data-id="${l.id}" data-idx="${i}" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dragDrop(event)" ondragend="dragEnd(event)">
+        <td><input type="checkbox" class="queue-check" data-id="${l.id}" onchange="updateBulkPriorityWrap()"></td>
+        <td><span class="priority priority-clickable ${l.priority}" onclick="event.stopPropagation();cyclePriority(${l.id},'${l.priority}')" title="Click to cycle priority"><span class="priority-bar"></span>${l.priority.toUpperCase()}</span></td>
+        <td><span style="font-weight:500;cursor:pointer;color:var(--amber)" onclick="event.stopPropagation();showContactDetail(${l.id})">${escHtml(l.name)}</span><div class="t-mono" style="font-size:10px;color:var(--t-3)">Score: ${l.score || 0}</div></td>
+        <td class="t-mono">${l.phone}</td>
+        <td>${l.campaign_name ? `<span class="chip blue">${escHtml(l.campaign_name)}</span>` : (l.campaign_id ? `#${l.campaign_id}` : '—')}</td>
+        <td>${l.batch_label ? `<span class="chip" style="background:rgba(167,139,250,.15);color:var(--violet);font-size:10px">${escHtml(l.batch_label)}</span>` : ''}</td>
+        <td><span class="disp ${l.status}">${l.status}</span></td>
+      </tr>
+    `).join('');
+  } else {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Queue is empty — import some leads</td></tr>';
+  }
+}
+
+/* ═══════════════════════════════════════════
+   CONTACTS — CLICKABLE CARDS
+   ═══════════════════════════════════════════ */
+async function loadContacts(filter, search, append) {
+  document.body.style.cursor = 'wait';
+  if (!append) {
+    contactsPage = 1;
+    contactsCurrentFilter = filter;
+    contactsCurrentSearch = search;
+  }
+  const offset = (contactsPage - 1) * CONTACTS_PER_PAGE;
+  try {
+    let url = '/contacts?limit=' + CONTACTS_PER_PAGE + '&offset=' + offset;
+    const f = append ? contactsCurrentFilter : filter;
+    const s = append ? contactsCurrentSearch : search;
+    if (f === 'hot') url += '&score_min=70';
+    else if (f === 'converted') url += '&status=converted';
+    else if (f === 'interested') url += '&status=interested';
+    else if (f === 'not-interested') url += '&status=not-interested';
+    else if (f === 'callback') url += '&status=callback';
+    else if (f === 'dnc') url += '&status=dnc';
+    if (s) url += '&search=' + encodeURIComponent(s);
+    const data = await api(url);
+    const grid = document.getElementById('contactGrid');
+    const contacts = data.contacts || [];
+    const rows = contacts.map(c => `
+      <div class="contact-card" onclick="showContactDetail(${c.id})" style="cursor:pointer">
+        <div class="cc-head">
+          <div class="cc-avatar" style="background:var(--bg-3);color:var(--t-2)">${(c.name || '?')[0].toUpperCase()}</div>
+          <div style="flex:1;min-width:0"><div class="cc-name">${escHtml(c.name || 'Unknown')}</div><div class="cc-phone">${escHtml(c.phone || '')}</div></div>
+          <div class="cc-score ${c.score > 70 ? 'score-hot' : c.score > 40 ? 'score-warm' : 'score-cold'}">${c.score || 0}</div>
+        </div>
+        <div class="cc-meta">${c.status ? `<span class="chip ${c.status === 'converted' ? 'green' : c.status === 'dnc' ? 'red' : c.status === 'interested' ? 'blue' : c.status === 'not-interested' ? 'gray' : c.status === 'callback' ? 'amber' : 'blue'}">${c.status}</span>` : ''} ${c.priority ? `<span class="priority ${c.priority}" style="font-size:9px"><span class="priority-bar"></span>${c.priority.toUpperCase()}</span>` : ''} ${c.batch_label ? `<span class="chip" style="background:rgba(167,139,250,.15);color:var(--violet);font-size:9px">${escHtml(c.batch_label)}</span>` : ''} ${c.portal_signup ? `<span class="chip" style="background:rgba(251,191,36,.15);color:#f59e0b;font-size:9px">portal signup</span>` : ''} ${c.payment_status === 'paid' ? `<span class="chip green" style="font-size:9px">paid</span>` : c.portal_signup && c.payment_status !== 'paid' ? `<span class="chip" style="background:rgba(239,68,68,.15);color:#ef4444;font-size:9px">awaiting payment</span>` : ''}</div>
+        <div class="cc-stats"><span>last <span>${c.last_contacted ? formatTime(c.last_contacted) : 'never'}</span></span></div>
+      </div>
+    `).join('');
+    if (append) {
+      grid.insertAdjacentHTML('beforeend', rows);
+    } else {
+      grid.innerHTML = contacts.length > 0 ? rows : '<div class="empty" style="grid-column:1/-1">No contacts yet → import leads</div>';
+    }
+    document.getElementById('contactsLoadMore').style.display = contacts.length >= CONTACTS_PER_PAGE ? 'block' : 'none';
+    if (append) contactsPage++;
+    else contactsPage = 2;
+  } catch (e) {
+    document.getElementById('contactGrid').innerHTML = '<div class="empty" style="grid-column:1/-1">Failed to load contacts</div>';
+  }
+  document.body.style.cursor = '';
+}
+
+function loadMoreContacts() {
+  loadContacts(null, null, true);
+}
+
+/* ═══════════════════════════════════════════
+   CALL LOG — CLICKABLE ROWS
+   ═══════════════════════════════════════════ */
+async function loadCalls(append) {
+  document.body.style.cursor = 'wait';
+  if (!append) callsPage = 1;
+  const offset = (callsPage - 1) * CALLS_PER_PAGE;
+  try {
+    const data = await api('/calls?limit=' + CALLS_PER_PAGE + '&offset=' + offset);
+    const tbody = document.getElementById('callsBody');
+
+    // Group calls by campaign
+    const campaignColors = {};
+    const colorPalette = ['var(--amber)', 'var(--green)', 'var(--blue)', 'var(--violet)', 'var(--red)', '#f59e0b', '#10b981', '#6366f1', '#ec4899', '#14b8a6'];
+    let colorIdx = 0;
+    function getCampaignColor(name) {
+      if (!name) return 'var(--t-3)';
+      if (!campaignColors[name]) { campaignColors[name] = colorPalette[colorIdx % colorPalette.length]; colorIdx++; }
+      return campaignColors[name];
+    }
+
+    // Build rows with campaign separators
+    let html = '';
+    let lastCampaign = null;
+    for (const c of data) {
+      const campName = c.campaign_name || 'No Campaign';
+      if (campName !== lastCampaign) {
+        const col = getCampaignColor(c.campaign_name);
+        html += `<tr class="campaign-separator"><td colspan="8" style="background:color-mix(in srgb, ${col} 15%, var(--bg-1));padding:6px 12px;font-size:11px;font-weight:600;color:${col};border-left:3px solid ${col};letter-spacing:0.5px">${escHtml(campName)}</td></tr>`;
+        lastCampaign = campName;
+      }
+      const twilioBadge = c.twilio_status ? `<span class="disp ${c.twilio_status}" style="font-size:10px">${c.twilio_status}</span>` : '<span style="color:var(--t-3)">—</span>';
+      const col = getCampaignColor(c.campaign_name);
+      html += `
+      <tr style="cursor:pointer;border-left:3px solid ${col}" onclick="${c.transcript_url ? 'showTranscriptModal('+c.id+')' : 'showContactDetail('+(c.contact_id||0)+')'}">
+        <td class="t-mono" style="color:var(--t-3)">${formatTime(c.called_at)}</td>
+        <td><div style="font-weight:500">${escHtml(c.contact_name || 'Unknown')}</div></td>
+        <td class="t-mono" style="color:var(--t-2)">${c.contact_phone || ''}</td>
+        <td><span class="assign-chip"><span class="av un">${c.agent ? c.agent[0].toUpperCase() : '?'}</span>${c.agent || '—'}</span></td>
+        <td><span class="disp ${c.outcome}">${c.outcome || 'pending'}</span></td>
+        <td>${twilioBadge}</td>
+        <td class="t-mono">${formatDur(c.duration)}</td>
+        <td>${c.transcript_url ? '<span style="color:var(--amber);cursor:pointer" title="View transcript">📝</span>' : ''}</td>
+      </tr>`;
+    }
+    if (append) {
+      tbody.insertAdjacentHTML('beforeend', html);
+    } else {
+      tbody.innerHTML = data.length > 0 ? html : '<tr><td colspan="8" class="empty">No calls recorded yet</td></tr>';
+    }
+    document.getElementById('callsLoadMore').style.display = data.length >= CALLS_PER_PAGE ? 'block' : 'none';
+    if (append) callsPage++;
+    else callsPage = 2;
+  } catch (e) {
+    document.getElementById('callsBody').innerHTML = '<tr><td colspan="8" class="empty">Failed to load calls</td></tr>';
+  }
+  document.body.style.cursor = '';
+}
+
+function loadMoreCalls() {
+  loadCalls(true);
+}
+
+/* ═══════════════════════════════════════════
+   TRANSCRIPTS
+   ═══════════════════════════════════════════ */
+let transcriptsPage = 1;
+const TRANSCRIPTS_PER_PAGE = 30;
+
+async function loadTranscripts(append) {
+  document.body.style.cursor = 'wait';
+  if (!append) transcriptsPage = 1;
+  const offset = (transcriptsPage - 1) * TRANSCRIPTS_PER_PAGE;
+  const search = (document.getElementById('transcriptSearch')?.value || '').trim();
+  try {
+    const data = await api('/calls/transcripts?limit=' + TRANSCRIPTS_PER_PAGE + '&offset=' + offset + (search ? '&search=' + encodeURIComponent(search) : ''));
+    const tbody = document.getElementById('transcriptsBody');
+    const rows = data.map(c => {
+      const preview = (c.transcript_url || '').slice(0, 80).replace(/\n/g, ' ');
+      return `
+      <tr style="cursor:pointer" onclick="showTranscriptModal(${c.id})">
+        <td class="t-mono" style="color:var(--t-3)">${formatTime(c.called_at)}</td>
+        <td><div style="font-weight:500">${escHtml(c.contact_name || 'Unknown')}</div></td>
+        <td class="t-mono" style="color:var(--t-2)">${c.contact_phone || ''}</td>
+        <td><span class="assign-chip"><span class="av un">${c.agent ? c.agent[0].toUpperCase() : '?'}</span>${c.agent || '—'}</span></td>
+        <td><span class="disp ${c.outcome}">${c.outcome || 'pending'}</span></td>
+        <td class="t-mono">${formatDur(c.duration)}</td>
+        <td style="color:var(--t-3);font-size:11.5px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(preview)}${(c.transcript_url||'').length > 80 ? '...' : ''}</td>
+      </tr>`;
+    }).join('');
+    if (append) {
+      tbody.insertAdjacentHTML('beforeend', rows);
+    } else {
+      tbody.innerHTML = data.length > 0 ? rows : '<tr><td colspan="8" class="empty">No transcripts yet — transcripts are captured when calls complete</td></tr>';
+    }
+    document.getElementById('transcriptsLoadMore').style.display = data.length >= TRANSCRIPTS_PER_PAGE ? 'block' : 'none';
+    if (append) transcriptsPage++;
+    else transcriptsPage = 2;
+  } catch (e) {
+    document.getElementById('transcriptsBody').innerHTML = '<tr><td colspan="7" class="empty">Failed to load transcripts</td></tr>';
+  }
+  document.body.style.cursor = '';
+}
+
+function loadMoreTranscripts() {
+  loadTranscripts(true);
+}
+
+async function showTranscriptModal(callId) {
+  try {
+    const c = await api('/calls/' + callId);
+    document.getElementById('tm-title').textContent = `Transcript — ${c.contact_name || 'Unknown'}`;
+    document.getElementById('tm-meta').textContent = `${c.contact_phone || ''} · ${c.agent || '—'} · ${c.outcome || '—'} · ${formatDur(c.duration)} · ${formatTime(c.called_at)}`;
+    const transcript = c.transcript_url || 'No transcript available for this call.';
+    const formatted = transcript.split('\n').map(line => {
+      line = line.trim();
+      if (!line) return '';
+      if (line.startsWith('AI:') || line.startsWith('Agent:')) {
+        return `<div style="margin:6px 0"><span style="color:var(--amber);font-weight:600">AI</span> <span style="color:var(--t-2)">${escHtml(line.replace(/^(AI:|Agent:)\s*/, ''))}</span></div>`;
+      }
+      if (line.startsWith('User:') || line.startsWith('Customer:')) {
+        return `<div style="margin:6px 0"><span style="color:var(--blue);font-weight:600">Customer</span> <span style="color:var(--t-1)">${escHtml(line.replace(/^(User:|Customer:)\s*/, ''))}</span></div>`;
+      }
+      return `<div style="margin:4px 0;color:var(--t-2)">${escHtml(line)}</div>`;
+    }).join('');
+    document.getElementById('tm-body').innerHTML = formatted || `<div style="color:var(--t-2)">${escHtml(transcript)}</div>`;
+    document.getElementById('transcriptModal').style.display = 'flex';
+  } catch (e) {
+    showToast('Failed to load transcript');
+  }
+}
+
+function closeTranscriptModal() {
+  document.getElementById('transcriptModal').style.display = 'none';
+}
+
+function exportTranscriptsCSV() {
+  const rows = document.querySelectorAll('#transcriptsBody tr');
+  if (rows.length === 0) { showToast('No transcripts to export'); return; }
+  let csv = 'Time,Contact,Phone,Agent,Outcome,Duration,Transcript\n';
+  rows.forEach(r => {
+    const cells = r.querySelectorAll('td');
+    csv += `"${cells[0]?.textContent||''}","${cells[1]?.textContent||''}","${cells[2]?.textContent||''}","${cells[3]?.textContent||''}","${cells[4]?.textContent||''}","${cells[5]?.textContent||''}","${cells[6]?.textContent||''}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'transcripts.csv'; a.click();
+}
+
+/* ═══════════════════════════════════════════
+   UPDATE QUEUE RENDER TO USE SHARED FUNCTION
+   ═══════════════════════════════════════════ */
+async function loadQueue() {
+  document.body.style.cursor = 'wait';
+  try {
+    const [leads, pipeline] = await Promise.all([api('/leads?limit=200'), api('/leads/pipeline')]);
+    document.getElementById('stage-pending').textContent = pipeline.pending || 0;
+    document.getElementById('stage-inprogress').textContent = pipeline['in-progress'] || 0;
+    document.getElementById('stage-callback').textContent = pipeline.callback || 0;
+    document.getElementById('stage-converted').textContent = pipeline.converted || 0;
+    document.getElementById('stage-dnc').textContent = pipeline.dnc || 0;
+    pendingContactCount = leads.length || 0;
+    renderQueueRows(leads);
+  } catch (e) {
+    document.querySelectorAll('#v-queue .stage-v').forEach(el => el.textContent = '—');
+  }
+  document.body.style.cursor = '';
+}
+
+/* ═══════════════════════════════════════════
+   TOP ACTION — ADD CONTACT
+   ═══════════════════════════════════════════ */
+function handleTopAction(view) {
+  if (view === 'dashboard') { navigate('contacts'); editingContactId = null; openContactForm(); }
+  else if (view === 'import') { fileInput.click(); }
+  else if (view === 'queue') { startCalling(); }
+  else if (view === 'contacts') { editingContactId = null; openContactForm(); }
+  else if (view === 'calls') { exportCallsCSV(); }
+  else if (view === 'transcripts') { exportTranscriptsCSV(); }
+  else if (view === 'agents') { showToast('No changes to save — agent config is managed via Vapi'); }
+  else if (view === 'analytics') { exportAnalyticsCSV(); }
+  else if (view === 'settings') { showCampaignForm(); }
+  else if (view === 'segments') { navigate('segments'); showSegmentForm(); }
+  else { showToast('Action: ' + view); }
+}
+
+/* ═══════════════════════════════════════════
+   CALLING FLOW — SHOW OUTCOME AFTER DIALER
+   ═══════════════════════════════════════════ */
+async function openViciDial() {
+  if (!callModalContact) return;
+  try {
+    await api('/leads/' + callModalContact.id, { method: 'PUT', body: JSON.stringify({ status: 'in-progress' }) });
+  } catch (e) { console.warn('Load failed:', e); }
+  document.getElementById('callModal').style.display = 'none';
+  const vicidialUrl = 'https://portal.example.com/agc/vicidial.php';
+  window.open(vicidialUrl, '_blank');
+  showToast('Opening ViciDial… After your call, log the result below.');
+
+  // Show outcome modal after a brief delay
+  const contact = callModalContact;
+  callModalContact = null;
+  setTimeout(() => showOutcomeModal(contact), 1000);
+  loadQueue();
+}
+
+/* ═══════════════════════════════════════════
+    INIT
+    ═══════════════════════════════════════════ */
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.dialer-menu') && !e.target.closest('[onclick*="toggleDialerMenu"]')) {
+    document.querySelectorAll('.dialer-menu').forEach(m => m.style.display = 'none');
+  }
+});
+
+/* ═══════════════════════════════════════════
+   PROVIDER LIMITS
+   ═══════════════════════════════════════════ */
+async function loadProviderLimits() {
+  try {
+    const data = await api('/providers/limits');
+    const panel = document.getElementById('providerLimitsPanel');
+    if (!panel) return;
+    const v = data.vapi || {};
+    const t = data.twilio || {};
+    panel.innerHTML = `
+      <div class="panel"><div class="panel-head"><div class="panel-title" style="font-size:12px">Vapi</div></div><div class="panel-body" style="font-size:12px">
+        ${v.ok !== false ? `
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t-3)">Phone Numbers</span><span style="font-weight:600">${v.phone_number_count || 0}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t-3)">Assistants</span><span style="font-weight:600">${v.assistant_count || 0}</span></div>
+          <div style="display:flex;justify-content:space-between" title="Calculated from your campaign max_concurrent settings"><span style="color:var(--t-3)">Max Concurrency</span><span style="font-weight:600;color:var(--amber)">${v.effective_concurrency || 'Unlimited'} channels</span></div>
+        ` : `<div style="color:var(--red)">${v.error || 'Not configured'}</div>`}
+      </div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title" style="font-size:12px">Twilio</div></div><div class="panel-body" style="font-size:12px">
+        ${t.ok !== false ? `
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t-3)">Balance</span><span style="font-weight:600">${t.balance || '—'} ${t.currency || ''}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t-3)">Account Type</span><span style="font-weight:600">${t.account_type || '—'}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t-3)">Status</span><span style="font-weight:600;color:var(--green)">${t.account_status || '—'}</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--t-3)">Numbers</span><span style="font-weight:600;color:var(--t-2)">${(t.phone_numbers || []).join(', ') || '—'}</span></div>
+        ` : `<div style="color:var(--amber)">${t.error || 'Not configured — add TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN to .env'}</div>`}
+      </div></div>
+    `;
+  } catch (e) {
+    console.warn('Provider limits failed:', e);
+  }
+}
+
+loadDashboard();
+loadQueue();
+loadContacts();
+loadCalls();
+loadTranscripts();
+loadAnalytics();
+loadCallWindows();
+loadCampaigns();
+loadDialerStatus();
+loadDialerHistory();
+loadProviderLimits();
+loadSegments();
+renderAgentDetail('alex');
+</script>
+</body>
+</html>

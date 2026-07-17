@@ -1,0 +1,3 @@
+crm.example.com {
+    reverse_proxy localhost:3456
+}
